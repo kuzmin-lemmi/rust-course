@@ -2,7 +2,7 @@
 
 ## 2026-12-05
 - Настроен Cargo-пакет и скрипт автопроверки решений (`solutions/stage-1/`, `scripts/check_rust.ps1`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
-- Подготовлен пилотный кодовый Урок 1.1 (`modules/stage-1/module-01-basics/01-hello-cargo.md`) с двумя задачами (`exercises/stage-1/module-01-basics/lesson-01/`), эталонными решениями и автотестами (`solutions/stage-1/`), проверенными `rustc 1.100.1`, `rustfmt`, `clippy` и `cargo test`.
+- Подготовлен и расширен пилотный кодовый Урок 1.1 (`modules/stage-1/module-01-basics/01-hello-cargo.md`: 4 теоретических шага, 3 реальные ошибки `rustc`, 3 квиза) с тремя задачами (`exercises/stage-1/module-01-basics/lesson-01/`), эталонными решениями и автотестами (`solutions/stage-1/`), проверенными `rustc 1.100.1`, `rustfmt`, `clippy` и `cargo test`.
 - Доработан Урок 0.3 (`modules/stage-1/module-00-intro/03-how-to-study.md`, опрос разбит на 2 radio-шага под Stepik, добавлена инфографика `assets/diagrams/stage-1/05-lesson-anatomy.*`) и написан Урок 0.4 (`modules/stage-1/module-00-intro/04-about-author.md`) на основе `docs/AUTHOR.html` — весь Модуль 0 собран.
 - Утверждён визуальный стиль и маскот серии курсов — оригинальный киборг-наставник (Вариант 2, `assets/branding/avatar-stage1.jpg`); оформлен гайдлайн `docs/VISUAL_STYLE.md` и скрипт векторного рендера `scripts/render_diagrams.py` (SVG → 2x Retina PNG).
 - Созданы и встроены первые 4 инфографики для Уроков 0.1 и 0.2 (`assets/diagrams/stage-1/01-why-rust.*` — `04-break-it-anatomy.*`).
