@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141920"/>
+      <stop offset="100%" stop-color="#1B222C"/>
+    </linearGradient>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E7D91"/>
+    </marker>
+    <style>
+      .h1 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 31px; font-weight: 700; fill: #F0F6FC; }
+      .sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16.5px; fill: #9AA5B1; }
+      .stepNum { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.8px; }
+      .cardT { font-family: 'Segoe UI', Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #F0F6FC; }
+      .cardP { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #B8C4D0; }
+      .secLabel { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; fill: #9AA5B1; }
+      .ruleT { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16.5px; font-weight: 700; fill: #F0F6FC; }
+      .ruleP { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #B4C0CC; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="580" rx="24" fill="url(#bg5)"/>
+  <rect x="1.5" y="1.5" width="1197" height="577" rx="22.5" fill="none" stroke="#2D3642" stroke-width="3"/>
+
+  <rect x="48" y="34" width="64" height="5" rx="2.5" fill="#E85D2A"/>
+  <text x="48" y="78" class="h1">Как устроен один урок на Stepik</text>
+  <text x="48" y="106" class="sub">Короткий цикл: понял идею → сломал код → проверил себя → закрепил руками</text>
+
+  <!-- 4 Steps Row -->
+  <!-- Step 1 -->
+  <g transform="translate(48, 140)">
+    <rect x="0" y="0" width="246" height="196" rx="16" fill="#1D2530" stroke="#1FA2A6" stroke-width="2"/>
+    <rect x="0" y="0" width="246" height="6" rx="3" fill="#1FA2A6"/>
+    <text x="20" y="36" class="stepNum" fill="#5CE1E6">ШАГ 1 · 5–7 МИН</text>
+    <text x="20" y="68" class="cardT">Короткая теория</text>
+    <line x1="20" y1="86" x2="226" y2="86" stroke="#2D3846" stroke-width="1.5"/>
+    <text x="20" y="114" class="cardP">1–2 экрана текста без</text>
+    <text x="20" y="136" class="cardP">воды и сразу рабочий</text>
+    <text x="20" y="158" class="cardP">пример кода на Rust.</text>
+  </g>
+  <line x1="302" y1="238" x2="328" y2="238" stroke="#6E7D91" stroke-width="2.5" marker-end="url(#arrGray)"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(334, 140)">
+    <rect x="0" y="0" width="246" height="196" rx="16" fill="#1F242E" stroke="#E85D2A" stroke-width="2"/>
+    <rect x="0" y="0" width="246" height="6" rx="3" fill="#E85D2A"/>
+    <text x="20" y="36" class="stepNum" fill="#FF9A6C">ШАГ 2 · РАЗБОР RUSTC</text>
+    <text x="20" y="68" class="cardT">А что, если сломать?</text>
+    <line x1="20" y1="86" x2="226" y2="86" stroke="#2D3846" stroke-width="1.5"/>
+    <text x="20" y="114" class="cardP">Нарочно портим код,</text>
+    <text x="20" y="136" class="cardP">читаем реальную ошибку</text>
+    <text x="20" y="158" class="cardP">и сразу её чиним.</text>
+  </g>
+  <line x1="588" y1="238" x2="614" y2="238" stroke="#6E7D91" stroke-width="2.5" marker-end="url(#arrGray)"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(620, 140)">
+    <rect x="0" y="0" width="246" height="196" rx="16" fill="#1D2430" stroke="#E3B341" stroke-width="2"/>
+    <rect x="0" y="0" width="246" height="6" rx="3" fill="#E3B341"/>
+    <text x="20" y="36" class="stepNum" fill="#F2CB6B">ШАГ 3 · РАЗМИНКА</text>
+    <text x="20" y="68" class="cardT">2 быстрых квиза</text>
+    <line x1="20" y1="86" x2="226" y2="86" stroke="#2D3846" stroke-width="1.5"/>
+    <text x="20" y="114" class="cardP">Скомпилируется ли код</text>
+    <text x="20" y="136" class="cardP">и что именно он выведет</text>
+    <text x="20" y="158" class="cardP">после запуска.</text>
+  </g>
+  <line x1="874" y1="238" x2="900" y2="238" stroke="#6E7D91" stroke-width="2.5" marker-end="url(#arrGray)"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(906, 140)">
+    <rect x="0" y="0" width="246" height="196" rx="16" fill="#1E2334" stroke="#7C6CF6" stroke-width="2"/>
+    <rect x="0" y="0" width="246" height="6" rx="3" fill="#7C6CF6"/>
+    <text x="20" y="36" class="stepNum" fill="#B5ACFF">ШАГ 4 · ПРАКТИКА</text>
+    <text x="20" y="68" class="cardT">3 задачи на код</text>
+    <line x1="20" y1="86" x2="226" y2="86" stroke="#2D3846" stroke-width="1.5"/>
+    <text x="20" y="114" class="cardP">Пишешь функцию или</text>
+    <text x="20" y="136" class="cardP">чинишь ошибку — Stepik</text>
+    <text x="20" y="158" class="cardP">сразу гоняет автотесты.</text>
+  </g>
+
+  <!-- Bottom 3 Rules Panel -->
+  <g transform="translate(48, 370)">
+    <rect x="0" y="0" width="1104" height="172" rx="18" fill="#181F29" stroke="#2D3642" stroke-width="1.5"/>
+    <text x="26" y="34" class="secLabel">ТРИ ПРИВЫЧКИ, КОТОРЫЕ ДАЮТ РЕЗУЛЬТАТ</text>
+
+    <!-- Rule 1 -->
+    <rect x="24" y="50" width="336" height="100" rx="12" fill="#1F2733" stroke="#303A48"/>
+    <circle cx="50" cy="80" r="13" fill="#E85D2A" fill-opacity="0.22"/>
+    <text x="50" y="85" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#FF9A6C">1</text>
+    <text x="74" y="85" class="ruleT">Пиши код руками</text>
+    <text x="38" y="114" class="ruleP">Не копируй и не отдавай задачи ИИ —</text>
+    <text x="38" y="134" class="ruleP">синтаксис запоминается через пальцы.</text>
+
+    <!-- Rule 2 -->
+    <rect x="384" y="50" width="336" height="100" rx="12" fill="#1F2733" stroke="#303A48"/>
+    <circle cx="410" cy="80" r="13" fill="#1FA2A6" fill-opacity="0.22"/>
+    <text x="410" y="85" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#5CE1E6">2</text>
+    <text x="434" y="85" class="ruleT">Чини первую ошибку сверху</text>
+    <text x="398" y="114" class="ruleP">Одна опечатка рождает каскад — поправь</text>
+    <text x="398" y="134" class="ruleP">первую, остальные часто исчезнут сами.</text>
+
+    <!-- Rule 3 -->
+    <rect x="744" y="50" width="336" height="100" rx="12" fill="#1F2733" stroke="#303A48"/>
+    <circle cx="770" cy="80" r="13" fill="#7C6CF6" fill-opacity="0.22"/>
+    <text x="770" y="85" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#B5ACFF">3</text>
+    <text x="794" y="85" class="ruleT">30–40 минут, но регулярно</text>
+    <text x="758" y="114" class="ruleP">4–5 спокойных подходов в неделю</text>
+    <text x="758" y="134" class="ruleP">работают сильнее редких марафонов.</text>
+  </g>
+</svg>

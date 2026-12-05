@@ -1,6 +1,7 @@
 # История изменений
 
 ## 2026-12-05
+- Доработан Урок 0.3 (`modules/stage-1/module-00-intro/03-how-to-study.md`, опрос разбит на 2 radio-шага под Stepik, добавлена инфографика `assets/diagrams/stage-1/05-lesson-anatomy.*`) и написан Урок 0.4 (`modules/stage-1/module-00-intro/04-about-author.md`) на основе `docs/AUTHOR.html` — весь Модуль 0 собран.
 - Утверждён визуальный стиль и маскот серии курсов — оригинальный киборг-наставник (Вариант 2, `assets/branding/avatar-stage1.jpg`); оформлен гайдлайн `docs/VISUAL_STYLE.md` и скрипт векторного рендера `scripts/render_diagrams.py` (SVG → 2x Retina PNG).
 - Созданы и встроены первые 4 инфографики для Уроков 0.1 и 0.2 (`assets/diagrams/stage-1/01-why-rust.*` — `04-break-it-anatomy.*`).
 - Утверждён голос и стиль курса: обращение на «ты», живой тон наставника-практика, минимум эмодзи; создан workspace-скилл редактуры `.agents/skills/human-rust-editor/SKILL.md` (+ справочник `references/banned-patterns.md`) для вычистки ИИ-штампов.
