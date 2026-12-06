@@ -1,0 +1,5 @@
+[package]
+name = "stage1_solutions"
+version = "0.1.0"
+edition = "2024"
+description = "Эталонные решения и автотесты для Ступени 1 курса Rust"

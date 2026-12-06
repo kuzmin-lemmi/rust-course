@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141920"/>
+      <stop offset="100%" stop-color="#1B222C"/>
+    </linearGradient>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E85D2A"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1FA2A6"/>
+    </marker>
+    <style>
+      .h1 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 32px; font-weight: 700; fill: #F0F6FC; }
+      .sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; fill: #9AA5B1; }
+      .stepTag { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; }
+      .cardH { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #F0F6FC; }
+      .meta { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #9AA5B1; }
+      .li { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; fill: #D8E0E8; }
+      .code { font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; fill: #7CE3F0; }
+      .resLabel { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+      .resText { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #F0F6FC; }
+      .chip { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #E6EDF3; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="680" rx="24" fill="url(#bg2)"/>
+  <rect x="1.5" y="1.5" width="1197" height="677" rx="22.5" fill="none" stroke="#2D3642" stroke-width="3"/>
+
+  <rect x="48" y="34" width="64" height="5" rx="2.5" fill="#E85D2A"/>
+  <text x="48" y="78" class="h1">Путь Rust-разработчика: три ступени</text>
+  <text x="48" y="108" class="sub">Растём шаг за шагом — от первой программы до собственного десктопного приложения</text>
+
+  <!-- Stage 1 -->
+  <g transform="translate(48, 142)">
+    <rect x="0" y="0" width="336" height="366" rx="18" fill="#1F2732" stroke="#E85D2A" stroke-width="2.5"/>
+    <rect x="218" y="18" width="98" height="24" rx="12" fill="#E85D2A"/>
+    <text x="267" y="34" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#FFF">ТЫ ЗДЕСЬ</text>
+
+    <text x="24" y="36" class="stepTag" fill="#E85D2A">СТУПЕНЬ 1 · БЕСПЛАТНО</text>
+    <text x="24" y="70" class="cardH">База и типы данных</text>
+    <text x="24" y="94" class="meta">28 уроков · 76 задач с автопроверкой</text>
+    <line x1="24" y1="112" x2="312" y2="112" stroke="#303A48" stroke-width="1.5"/>
+
+    <text x="24" y="144" class="li">• Инструменты: Cargo, rustc, clippy</text>
+    <text x="24" y="172" class="li">• Переменные, типы, циклы, функции</text>
+    <text x="24" y="200" class="li">• Массивы, срезы &amp;[T] и строки &amp;str</text>
+    <text x="24" y="228" class="li">• Первые ссылки &amp; и &amp;mut</text>
+    <text x="24" y="256" class="li">• Свои struct, enum, match и автоматы</text>
+
+    <rect x="20" y="284" width="296" height="62" rx="12" fill="#2A1F1B" stroke="#E85D2A" stroke-opacity="0.45"/>
+    <text x="34" y="306" class="resLabel" fill="#FF9A6C">РЕЗУЛЬТАТ</text>
+    <text x="34" y="330" class="resText">2 мини-проекта + дружба с rustc</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="392" y1="325" x2="424" y2="325" stroke="#E85D2A" stroke-width="3" marker-end="url(#arrowOrange)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(432, 142)">
+    <rect x="0" y="0" width="336" height="366" rx="18" fill="#1D2530" stroke="#1FA2A6" stroke-width="2.5"/>
+    <text x="24" y="36" class="stepTag" fill="#1FA2A6">СТУПЕНЬ 2 · ЯДРО ЯЗЫКА</text>
+    <text x="24" y="70" class="cardH">Типажи, коллекции, память</text>
+    <text x="24" y="94" class="meta">28 уроков · 90 задач с автопроверкой</text>
+    <line x1="24" y1="112" x2="312" y2="112" stroke="#303A48" stroke-width="1.5"/>
+
+    <text x="24" y="144" class="li">• Методы impl, типажи trait, generics</text>
+    <text x="24" y="172" class="li">• Option, Result, String, Vec, HashMap</text>
+    <text x="24" y="200" class="li">• Стек/куча, Ownership и Borrowing</text>
+    <text x="24" y="228" class="li">• Тренажёр ошибок без .clone()</text>
+    <text x="24" y="256" class="li">• Box/Rc, Lifetimes 'a, итераторы, тесты</text>
+
+    <rect x="20" y="284" width="296" height="62" rx="12" fill="#162D30" stroke="#1FA2A6" stroke-opacity="0.45"/>
+    <text x="34" y="306" class="resLabel" fill="#5CE1E6">РЕЗУЛЬТАТ</text>
+    <text x="34" y="330" class="resText">Движок NoteStore с юнит-тестами</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="776" y1="325" x2="808" y2="325" stroke="#1FA2A6" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(816, 142)">
+    <rect x="0" y="0" width="336" height="366" rx="18" fill="#1E2433" stroke="#7C6CF6" stroke-width="2.5"/>
+    <text x="24" y="36" class="stepTag" fill="#9D92FF">СТУПЕНЬ 3 · ПРИКЛАДНОЙ RUST</text>
+    <text x="24" y="70" class="cardH">Файлы, Async и Tauri</text>
+    <text x="24" y="94" class="meta">26 уроков · 48 задач + проект</text>
+    <line x1="24" y1="112" x2="312" y2="112" stroke="#303A48" stroke-width="1.5"/>
+
+    <text x="24" y="144" class="li">• Ошибки: thiserror и anyhow</text>
+    <text x="24" y="172" class="li">• Файлы и JSON через serde</text>
+    <text x="24" y="200" class="li">• Потоки, каналы, Arc / Mutex</text>
+    <text x="24" y="228" class="li">• Асинхронный Rust на Tokio</text>
+    <text x="24" y="256" class="li">• Десктоп на Tauri v2 + работа с ИИ</text>
+
+    <rect x="20" y="284" width="296" height="62" rx="12" fill="#231E3A" stroke="#7C6CF6" stroke-opacity="0.5"/>
+    <text x="34" y="306" class="resLabel" fill="#B5ACFF">РЕЗУЛЬТАТ</text>
+    <text x="34" y="330" class="resText">Своё приложение на Tauri</text>
+  </g>
+
+  <!-- Stage 4: Specialization Bar -->
+  <g transform="translate(48, 536)">
+    <rect x="0" y="0" width="1104" height="106" rx="16" fill="#19202A" stroke="#2D3642" stroke-width="1.5"/>
+    <text x="26" y="34" class="stepTag" fill="#9AA5B1">ЭТАП 4 · ДАЛЬШЕ ОТКРЫТА ЛЮБАЯ СПЕЦИАЛИЗАЦИЯ</text>
+
+    <rect x="26" y="48" width="196" height="40" rx="10" fill="#222B38" stroke="#354254"/>
+    <text x="124" y="73" text-anchor="middle" class="chip">Бэкенд (Axum / Actix)</text>
+
+    <rect x="238" y="48" width="196" height="40" rx="10" fill="#222B38" stroke="#354254"/>
+    <text x="336" y="73" text-anchor="middle" class="chip">Десктоп (Tauri)</text>
+
+    <rect x="450" y="48" width="196" height="40" rx="10" fill="#222B38" stroke="#354254"/>
+    <text x="548" y="73" text-anchor="middle" class="chip">Быстрые CLI-утилиты</text>
+
+    <rect x="662" y="48" width="196" height="40" rx="10" fill="#222B38" stroke="#354254"/>
+    <text x="760" y="73" text-anchor="middle" class="chip">Системы и железо</text>
+
+    <rect x="874" y="48" width="204" height="40" rx="10" fill="#222B38" stroke="#354254"/>
+    <text x="976" y="73" text-anchor="middle" class="chip">WebAssembly (WASM)</text>
+  </g>
+</svg>

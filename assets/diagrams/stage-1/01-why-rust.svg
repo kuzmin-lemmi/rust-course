@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141920"/>
+      <stop offset="100%" stop-color="#1B222C"/>
+    </linearGradient>
+    <linearGradient id="rustBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E85D2A"/>
+      <stop offset="100%" stop-color="#1FA2A6"/>
+    </linearGradient>
+    <linearGradient id="rustBadge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E85D2A"/>
+      <stop offset="100%" stop-color="#F27D3B"/>
+    </linearGradient>
+    <style>
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 32px; font-weight: 700; fill: #F0F6FC; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; fill: #9AA5B1; }
+      .cardTitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #F0F6FC; }
+      .cardSub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; }
+      .item { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16px; fill: #D8E0E8; }
+      .itemStrong { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #F0F6FC; }
+      .note { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #9AA5B1; }
+      .badgeText { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; letter-spacing: 1px; }
+      .footer { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; fill: #9AA5B1; }
+    </style>
+  </defs>
+
+  <!-- Outer Container -->
+  <rect x="0" y="0" width="1200" height="660" rx="24" fill="url(#bgGrad)"/>
+  <rect x="1.5" y="1.5" width="1197" height="657" rx="22.5" fill="none" stroke="#2D3642" stroke-width="3"/>
+
+  <!-- Subtle top accent bar -->
+  <rect x="48" y="36" width="64" height="5" rx="2.5" fill="#E85D2A"/>
+
+  <!-- Header -->
+  <text x="48" y="82" class="title">Почему вокруг Rust столько шума</text>
+  <text x="48" y="112" class="subtitle">Долгое время программистам приходилось выбирать между скоростью и безопасностью памяти</text>
+
+  <!-- Card 1: C / C++ -->
+  <g transform="translate(48, 148)">
+    <rect x="0" y="0" width="340" height="410" rx="18" fill="#1D242E" stroke="#333D4B" stroke-width="2"/>
+    <rect x="0" y="0" width="340" height="6" rx="3" fill="#F85149"/>
+    <text x="26" y="42" class="cardSub" fill="#F85149">МАКСИМУМ СКОРОСТИ</text>
+    <text x="26" y="76" class="cardTitle">C / C++</text>
+    <line x1="26" y1="98" x2="314" y2="98" stroke="#2D3642" stroke-width="1.5"/>
+
+    <!-- Pros -->
+    <circle cx="38" cy="138" r="11" fill="#1FA2A6" fill-opacity="0.18"/>
+    <text x="33.5" y="143" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#1FA2A6">+</text>
+    <text x="60" y="136" class="itemStrong">Нативная скорость</text>
+    <text x="60" y="158" class="note">Прямой машинный код без пауз</text>
+
+    <circle cx="38" cy="206" r="11" fill="#1FA2A6" fill-opacity="0.18"/>
+    <text x="33.5" y="211" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#1FA2A6">+</text>
+    <text x="60" y="204" class="itemStrong">Полный контроль железа</text>
+    <text x="60" y="226" class="note">Минимум расхода оперативки</text>
+
+    <!-- Cons -->
+    <circle cx="38" cy="282" r="11" fill="#F85149" fill-opacity="0.2"/>
+    <text x="34.5" y="287" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#F85149">−</text>
+    <text x="60" y="280" class="itemStrong" fill="#FFB4AE">Хрупкая работа с памятью</text>
+    <text x="60" y="302" class="note">Одна опечатка — падение или</text>
+    <text x="60" y="322" class="note">критическая дыра в безопасности</text>
+
+    <rect x="24" y="350" width="292" height="40" rx="10" fill="#2A1D21" stroke="#F85149" stroke-opacity="0.35"/>
+    <text x="170" y="375" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="600" fill="#FF938B">Быстро, но легко выстрелить в ногу</text>
+  </g>
+
+  <!-- Card 2: GC languages -->
+  <g transform="translate(414, 148)">
+    <rect x="0" y="0" width="340" height="410" rx="18" fill="#1D242E" stroke="#333D4B" stroke-width="2"/>
+    <rect x="0" y="0" width="340" height="6" rx="3" fill="#E3B341"/>
+    <text x="26" y="42" class="cardSub" fill="#E3B341">УДОБСТВО И СБОРЩИК МУСОРА</text>
+    <text x="26" y="76" class="cardTitle">Python · JS · Go · C#</text>
+    <line x1="26" y1="98" x2="314" y2="98" stroke="#2D3642" stroke-width="1.5"/>
+
+    <!-- Pros -->
+    <circle cx="38" cy="138" r="11" fill="#1FA2A6" fill-opacity="0.18"/>
+    <text x="33.5" y="143" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#1FA2A6">+</text>
+    <text x="60" y="136" class="itemStrong">Комфортная разработка</text>
+    <text x="60" y="158" class="note">Мягкий старт и быстрый прототип</text>
+
+    <circle cx="38" cy="206" r="11" fill="#1FA2A6" fill-opacity="0.18"/>
+    <text x="33.5" y="211" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#1FA2A6">+</text>
+    <text x="60" y="204" class="itemStrong">Сборщик мусора (GC)</text>
+    <text x="60" y="226" class="note">Сам чистит память во время работы</text>
+
+    <!-- Cons -->
+    <circle cx="38" cy="282" r="11" fill="#E3B341" fill-opacity="0.2"/>
+    <text x="34.5" y="287" font-family="Segoe UI, Arial" font-size="18" font-weight="700" fill="#E3B341">−</text>
+    <text x="60" y="280" class="itemStrong" fill="#F6D57E">Цена за удобство</text>
+    <text x="60" y="302" class="note">Ниже скорость, паузы GC и</text>
+    <text x="60" y="322" class="note">лишние сотни МБ оперативки</text>
+
+    <rect x="24" y="350" width="292" height="40" rx="10" fill="#2B261A" stroke="#E3B341" stroke-opacity="0.35"/>
+    <text x="170" y="375" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="600" fill="#F2CB6B">Удобно, но платишь ресурсами</text>
+  </g>
+
+  <!-- Card 3: Rust (Highlighted) -->
+  <g transform="translate(780, 148)">
+    <rect x="0" y="0" width="372" height="410" rx="18" fill="#1F2833" stroke="url(#rustBorder)" stroke-width="3"/>
+    <rect x="192" y="22" width="156" height="26" rx="13" fill="url(#rustBadge)"/>
+    <text x="270" y="39" text-anchor="middle" class="badgeText">БЕЗ КОМПРОМИССА</text>
+
+    <text x="26" y="42" class="cardSub" fill="#E85D2A">СВОЙ ПУТЬ</text>
+    <text x="26" y="76" class="cardTitle">Rust</text>
+    <line x1="26" y1="98" x2="346" y2="98" stroke="#314050" stroke-width="1.5"/>
+
+    <!-- Pros -->
+    <circle cx="38" cy="138" r="11" fill="#1FA2A6" fill-opacity="0.22"/>
+    <text x="33.5" y="143" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#2BD4C5">+</text>
+    <text x="60" y="136" class="itemStrong">Нативная скорость без GC</text>
+    <text x="60" y="158" class="note">Работает на уровне C и C++</text>
+
+    <circle cx="38" cy="206" r="11" fill="#1FA2A6" fill-opacity="0.22"/>
+    <text x="33.5" y="211" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#2BD4C5">+</text>
+    <text x="60" y="204" class="itemStrong">Проверка памяти до запуска</text>
+    <text x="60" y="226" class="note">Компилятор ловит баги ещё при сборке</text>
+
+    <!-- Honest trade-off -->
+    <circle cx="38" cy="282" r="11" fill="#E85D2A" fill-opacity="0.22"/>
+    <text x="35.5" y="287" font-family="Segoe UI, Arial" font-size="16" font-weight="700" fill="#F27D3B">!</text>
+    <text x="60" y="280" class="itemStrong" fill="#FFA87D">Честный подвох</text>
+    <text x="60" y="302" class="note">Компилятор строгий и придирчивый —</text>
+    <text x="60" y="322" class="note">зато собранный код работает надёжно</text>
+
+    <rect x="24" y="350" width="324" height="40" rx="10" fill="#173135" stroke="#1FA2A6" stroke-opacity="0.5"/>
+    <text x="186" y="375" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="700" fill="#5CE1E6">Собралось → работает предсказуемо</text>
+  </g>
+
+  <!-- Footer strip -->
+  <rect x="48" y="586" width="1104" height="44" rx="12" fill="#1A212B" stroke="#29323E"/>
+  <circle cx="74" cy="608" r="6" fill="#E85D2A"/>
+  <text x="92" y="613" class="footer">Главный принцип Rust: ошибки памяти ищут не пользователи в продакшене, а компилятор rustc на твоём компьютере.</text>
+</svg>
