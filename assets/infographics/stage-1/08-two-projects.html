@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Два рабочих мини-проекта</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Два рабочих мини-проекта</h1>
+    <div class="sub">Дважды за курс мы собираем цельную программу — на экваторе и в финале</div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="tag">Конец Модуля 3 · экватор</div>
+      <h2>Анализатор телеметрии</h2>
+      <p>Проверяет пакеты данных от датчиков, отсеивает битые значения и ловит серии сбоев.</p>
+      <div class="spacer"></div>
+      <div class="nodes" style="grid-template-columns: 1fr; gap: 14px;">
+        <div class="node"><div class="num">Вход</div><div class="d">Пакеты показаний датчиков, в том числе с ошибками и пропусками.</div></div>
+        <div class="node"><div class="num">Логика</div><div class="d">Проверка диапазона, отсев битых значений, счётчик серий сбоев.</div></div>
+        <div class="node"><div class="num">Выход</div><div class="d">Отчёт: сколько пакетов прошло, что отброшено, где началась серия сбоев.</div></div>
+      </div>
+      <div class="chips"><span class="chip">let / mut</span><span class="chip">if / else</span><span class="chip">циклы</span><span class="chip">функции</span><span class="chip">массивы</span></div>
+      <div class="result" style="margin-top: 26px;">Первая программа, которая обрабатывает данные, а не печатает «Hello»</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Конец Модуля 6 · финал</div>
+      <h2>Диспетчер событий умного лифта</h2>
+      <p>Конечный автомат на <code>struct</code>, <code>enum</code> и <code>match</code>, который сам следит за правилами безопасности.</p>
+      <div class="spacer"></div>
+      <div class="nodes" style="grid-template-columns: 1fr; gap: 14px;">
+        <div class="node"><div class="num">Вход</div><div class="d">События: вызов этажа, открытие и закрытие дверей, поездка, авария.</div></div>
+        <div class="node"><div class="num">Логика</div><div class="d">Состояние лифта и переходы между ним; запрет ехать с открытыми дверями.</div></div>
+        <div class="node"><div class="num">Выход</div><div class="d">Решение по каждому событию: ехать, стоять, отказать и почему.</div></div>
+      </div>
+      <div class="chips"><span class="chip">struct</span><span class="chip">enum</span><span class="chip">match</span><span class="chip">if let</span><span class="chip">срезы</span><span class="chip">&amp;str</span></div>
+      <div class="result" style="margin-top: 26px;">Модель, на которую можно навесить любые правила — как в настоящем сервисе</div>
+    </div>
+  </div>
+
+  <div class="note">Оба проекта — <b>не игрушечные задачки</b>: та же схема пригодится в разборе логов, роутере команд и любом устройстве с состояниями.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

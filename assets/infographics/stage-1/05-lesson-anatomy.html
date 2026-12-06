@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как устроен один урок на Stepik</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Как устроен один урок на Stepik</h1>
+    <div class="sub">Короткий цикл: понял идею → сломал код → проверил себя → закрепил руками</div>
+  </div>
+
+  <div class="grid cols-4">
+    <div class="card">
+      <div class="tag">Шаг 1 · 5–7 мин</div>
+      <h3>Короткая теория</h3>
+      <p>1–2 экрана текста без воды и сразу рабочий пример кода на Rust.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 2 · разбор rustc</div>
+      <h3>А что, если сломать?</h3>
+      <p>Нарочно портим код, читаем реальную ошибку и сразу её чиним.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 3 · разминка</div>
+      <h3>2 быстрых квиза</h3>
+      <p>Скомпилируется ли код и что именно он выведет после запуска.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 4 · практика</div>
+      <h3>3 задачи на код</h3>
+      <p>Пишешь функцию или чинишь ошибку — Stepik сразу гоняет автотесты.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 28px;">
+    <div class="tag" style="color: var(--text-3);">Три привычки, которые дают результат</div>
+    <div class="nodes cols-3" style="margin-top: 24px;">
+      <div class="node">
+        <div class="t">1. Пиши код руками</div>
+        <div class="d">Не копируй и не отдавай задачи ИИ — синтаксис запоминается через пальцы.</div>
+      </div>
+      <div class="node">
+        <div class="t">2. Чини первую ошибку сверху</div>
+        <div class="d">Одна опечатка рождает каскад — поправь первую, остальные часто исчезнут сами.</div>
+      </div>
+      <div class="node">
+        <div class="t">3. 30–40 минут, но регулярно</div>
+        <div class="d">4–5 спокойных подходов в неделю работают сильнее редких марафонов.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Урок устроен так, чтобы <b>руки работали раньше, чем голова устанет</b>: короткая теория и сразу код.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Путь Rust-разработчика: три ступени</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Путь Rust-разработчика: три ступени</h1>
+    <div class="sub">Растём шаг за шагом — от первой программы до собственного десктопного приложения</div>
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card featured">
+      <div class="tag">Ступень 1 · бесплатно · ты здесь</div>
+      <h2>База и типы данных</h2>
+      <div class="meta">28 уроков · 76 задач с автопроверкой</div>
+      <ul class="list">
+        <li>Инструменты: Cargo, rustc, clippy</li>
+        <li>Переменные, типы, циклы, функции</li>
+        <li>Массивы, срезы <code>&amp;[T]</code> и строки <code>&amp;str</code></li>
+        <li>Первые ссылки <code>&amp;</code> и <code>&amp;mut</code></li>
+        <li>Свои <code>struct</code>, <code>enum</code>, <code>match</code> и автоматы</li>
+      </ul>
+      <div class="result accent"><span class="label">Результат</span>2 мини-проекта + дружба с rustc</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Ступень 2 · ядро языка</div>
+      <h2>Типажи, коллекции, память</h2>
+      <div class="meta">28 уроков · 90 задач с автопроверкой</div>
+      <ul class="list">
+        <li>Методы <code>impl</code>, типажи <code>trait</code>, generics</li>
+        <li><code>Option</code>, <code>Result</code>, <code>String</code>, <code>Vec</code>, <code>HashMap</code></li>
+        <li>Стек/куча, Ownership и Borrowing</li>
+        <li>Тренажёр ошибок без <code>.clone()</code></li>
+        <li><code>Box</code>/<code>Rc</code>, Lifetimes <code>'a</code>, итераторы, тесты</li>
+      </ul>
+      <div class="result"><span class="label">Результат</span>Движок NoteStore с юнит-тестами</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Ступень 3 · прикладной Rust</div>
+      <h2>Файлы, Async и Tauri</h2>
+      <div class="meta">26 уроков · 48 задач + проект</div>
+      <ul class="list">
+        <li>Ошибки: <code>thiserror</code> и <code>anyhow</code></li>
+        <li>Файлы и JSON через <code>serde</code></li>
+        <li>Потоки, каналы, <code>Arc</code> / <code>Mutex</code></li>
+        <li>Асинхронный Rust на Tokio</li>
+        <li>Десктоп на Tauri v2 + работа с ИИ</li>
+      </ul>
+      <div class="result"><span class="label">Результат</span>Своё приложение на Tauri</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 28px;">
+    <div class="tag" style="color: var(--text-3);">Этап 4 · дальше открыта любая специализация</div>
+    <div class="chips" style="margin-top: 20px;">
+      <span class="chip text">Бэкенд (Axum / Actix)</span>
+      <span class="chip text">Десктоп (Tauri)</span>
+      <span class="chip text">Быстрые CLI-утилиты</span>
+      <span class="chip text">Системы и железо</span>
+      <span class="chip text">WebAssembly (WASM)</span>
+    </div>
+  </div>
+
+  <div class="note">Ступени не заменяют друг друга, а опираются одна на другую: <b>каждая следующая держится на предыдущей</b>.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

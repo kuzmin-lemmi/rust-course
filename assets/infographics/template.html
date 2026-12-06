@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ШАБЛОН инфографики</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+
+  <!-- ШАПКА: одинаковая на всех картинках. Маскот — только в рубриках и на обложках. -->
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Заголовок одним предложением</h1>
+    <div class="sub">Подзаголовок: что именно ученик должен понять из картинки</div>
+  </div>
+
+  <!-- РЕЖИМ 1: КАРТОЧКИ. Обзоры, сравнения, списки. Цвет карточки = смысл:
+       .card (оранжевый) — акцент, .card.ok — решение, .card.err — ошибка,
+       .card.warn — предупреждение, .card.muted — нейтральное. -->
+  <div class="grid cols-3">
+    <div class="card">
+      <div class="tag">КАТЕГОРИЯ</div>
+      <h2>Заголовок карточки</h2>
+      <p>Одно-два предложения без воды.</p>
+      <div class="chips"><span class="chip">let mut</span><span class="chip">struct</span></div>
+    </div>
+    <div class="card ok">
+      <div class="tag">РЕШЕНИЕ</div>
+      <h2>Что работает</h2>
+      <ul class="list"><li>Пункт списка</li><li>Ещё пункт</li></ul>
+      <div class="result"><span class="label">Результат</span>Итог одной строкой</div>
+    </div>
+    <div class="card err">
+      <div class="tag">ОШИБКА</div>
+      <h2>Что ломается</h2>
+      <p>Описание проблемы.</p>
+    </div>
+  </div>
+
+  <!-- РЕЖИМ 2: СХЕМЫ. Механика языка, переходы, состояния, матрицы.
+       Без карточек: панели, узлы, стрелки, матрица строк и этапов. -->
+  <div class="scheme">
+    <div class="panel">
+      <div class="panel-head"><span class="pill">МАРШРУТ</span><span class="title">Название панели</span></div>
+      <div class="nodes cols-4">
+        <div class="node"><div class="num">ШАГ 1</div><div class="t">Узел</div><div class="d">Пояснение в одну строку.</div></div>
+        <div class="node ok"><div class="num">ШАГ 2</div><div class="t">Хороший исход</div><div class="d">Пояснение.</div></div>
+        <div class="node warn"><div class="num">ШАГ 3</div><div class="t">Осторожно</div><div class="d">Пояснение.</div></div>
+        <div class="node err"><div class="num">ИТОГ</div><div class="t">Плохой исход</div><div class="d">Пояснение.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОДВАЛ: ровно одна строка вывода. Есть на каждой картинке. -->
+  <div class="note">Вывод одним предложением: что ученик уносит с картинки. <b>Ключевое слово</b> можно выделить.</div>
+
+</div>
+
+<!-- Обязательный блок: render_infographics.ps1 берёт из него высоту холста. Не удалять. -->
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

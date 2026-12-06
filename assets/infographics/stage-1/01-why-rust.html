@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Почему вокруг Rust столько шума</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Почему вокруг Rust столько шума</h1>
+    <div class="sub">Долгое время программистам приходилось выбирать между скоростью и безопасностью памяти</div>
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card err">
+      <div class="tag">Максимум скорости</div>
+      <h2>C / C++</h2>
+      <ul class="list">
+        <li>Нативная скорость: прямой машинный код без пауз</li>
+        <li>Полный контроль железа: минимум расхода оперативки</li>
+        <li>Хрупкая работа с памятью: одна опечатка — падение или дыра в безопасности</li>
+      </ul>
+      <div class="result err"><span class="label">Цена</span>Быстро, но легко выстрелить в ногу</div>
+    </div>
+
+    <div class="card warn">
+      <div class="tag">Удобство и сборщик мусора</div>
+      <h2>Python · JS · Go · C#</h2>
+      <ul class="list">
+        <li>Комфортная разработка: мягкий старт и быстрый прототип</li>
+        <li>Сборщик мусора сам чистит память во время работы</li>
+        <li>Цена за удобство: ниже скорость, паузы GC и лишние сотни МБ оперативки</li>
+      </ul>
+      <div class="result warn"><span class="label">Цена</span>Удобно, но платишь ресурсами</div>
+    </div>
+
+    <div class="card featured">
+      <div class="tag">Свой путь · без компромисса</div>
+      <h2>Rust</h2>
+      <ul class="list">
+        <li>Нативная скорость без GC: работает на уровне C и C++</li>
+        <li>Проверка памяти до запуска: компилятор ловит баги ещё при сборке</li>
+        <li>Честный подвох: компилятор строгий и придирчивый, зато собранный код работает надёжно</li>
+      </ul>
+      <div class="result"><span class="label">Итог</span>Собралось → работает предсказуемо</div>
+    </div>
+  </div>
+
+  <div class="note">Главный принцип Rust: ошибки памяти ищут не пользователи в продакшене, а компилятор <code>rustc</code> на твоём компьютере.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>
