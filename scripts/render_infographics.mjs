@@ -7,7 +7,7 @@
 // Требования: Node 22+ (встроенные fetch и WebSocket), Chrome или Edge,
 // vendored-шрифты в assets/fonts (см. docs/SOURCES.md).
 //
-// Ширина холста фиксирована (2000px), высоту скрипт меряет в браузере,
+// Ширина холста фиксирована (1800px), высоту скрипт меряет в браузере,
 // поэтому PNG никогда не обрезается и не получает пустого поля снизу.
 
 import { spawn } from "node:child_process";
@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "assets", "infographics", "stage-1");
-const WIDTH = 2000;
+const WIDTH = 1800;
 const PORT = 9333;
 
 const BROWSERS = [

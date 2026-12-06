@@ -9,66 +9,66 @@
 <div class="canvas">
   <div class="head">
     <div class="kicker"></div>
-    <h1>Один и тот же баг — где он всплывает</h1>
-    <div class="sub">Ошибка в работе с памятью: чтение уже удалённого значения</div>
+    <h1>Где всплывает один и тот же баг</h1>
+    <div class="sub">Ошибка в памяти: чтение уже удалённого значения</div>
   </div>
 
   <div class="matrix-head">
     <div></div>
     <div class="stage on">Сборка</div>
-    <div class="stage">Запуск у тебя</div>
+    <div class="stage">Запуск</div>
     <div class="stage">У пользователя</div>
   </div>
 
   <div class="matrix-row">
     <div class="row-label">
       <div class="name">C / C++</div>
-      <div class="desc">Сборщика мусора нет, проверок памяти нет</div>
+      <div class="desc">Проверок памяти нет</div>
     </div>
-    <div class="cell empty"><div class="detail">компилятор молчит</div></div>
+    <div class="cell empty"><div class="detail">молчит</div></div>
     <div class="cell empty"><div class="detail">может повезти</div></div>
     <div class="cell err">
       <div class="verdict">Падение у клиента</div>
-      <div class="detail">Программа падает в проде, баг ищут неделями.</div>
+      <div class="detail">Баг ищут неделями</div>
     </div>
   </div>
 
   <div class="matrix-row">
     <div class="row-label">
-      <div class="name">Python · JS · Go</div>
-      <div class="desc">Память убирает сборщик мусора</div>
+      <div class="name">Python · JS</div>
+      <div class="desc">Память чистит сборщик мусора</div>
     </div>
-    <div class="cell empty"><div class="detail">компилятор молчит</div></div>
+    <div class="cell empty"><div class="detail">молчит</div></div>
     <div class="cell warn">
-      <div class="verdict">Исключение в рантайме</div>
-      <div class="detail">Ловится только на тех данных, что дошли до этого места.</div>
+      <div class="verdict">Исключение</div>
+      <div class="detail">Только на удачных данных</div>
     </div>
     <div class="cell warn">
       <div class="verdict">Баг-репорт</div>
-      <div class="detail">Редкий сценарий — редкая ошибка.</div>
+      <div class="detail">Редкий сценарий — редкая ошибка</div>
     </div>
   </div>
 
   <div class="matrix-row">
     <div class="row-label featured">
       <div class="name">Rust</div>
-      <div class="desc">Проверка владения до запуска программы</div>
+      <div class="desc">Проверка до запуска</div>
     </div>
     <div class="cell ok">
-      <div class="verdict">Код не собирается</div>
-      <div class="detail"><code>error[E0502]</code> — компилятор объясняет, что не так.</div>
+      <div class="verdict">Не собирается</div>
+      <div class="detail">Компилятор объясняет, что не так</div>
     </div>
     <div class="cell ok">
-      <div class="verdict">Программа работает</div>
-      <div class="detail">Память проверена, гонок данных нет.</div>
+      <div class="verdict">Работает</div>
+      <div class="detail">Память проверена</div>
     </div>
     <div class="cell ok">
-      <div class="verdict">Пользователь доволен</div>
-      <div class="detail">Ошибка не дошла до продакшена.</div>
+      <div class="verdict">Всё спокойно</div>
+      <div class="detail">Ошибка не дошла до продакшена</div>
     </div>
   </div>
 
-  <div class="note">Отсюда и «придирчивость» компилятора: он останавливает сборку <b>раньше</b>, чем ошибка дойдёт до пользователя.</div>
+  <div class="note">Компилятор останавливает сборку <b>раньше</b>, чем ошибка дойдёт до пользователя.</div>
 </div>
 
 <script>

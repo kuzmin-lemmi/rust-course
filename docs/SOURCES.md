@@ -27,8 +27,8 @@
 
 | Шрифт | Файлы | Лицензия | Источник |
 |---|---|---|---|
-| Inter | `inter-{cyrillic,latin}-{400,600,700,800}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/` |
-| JetBrains Mono | `jetbrains-mono-{cyrillic,latin}-{400,700}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/` |
+| Inter | `inter-{cyrillic,latin}-{500,600,700,800}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/` |
+| JetBrains Mono | `jetbrains-mono-{cyrillic,latin}-{500,700}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/` |
 
 Условия OFL-1.1 позволяют свободно использовать, встраивать и распространять шрифты, в том числе
 в коммерческих материалах, при сохранении уведомления об авторском праве и лицензии. Текст лицензии:

@@ -11,54 +11,48 @@
     <div class="avatar"><img src="../../branding/avatar-stage1.jpg" alt="Киборг-наставник"></div>
     <div>
       <span class="badge">Рубрика в каждом уроке</span>
-      <h1 style="margin-top: 18px;">А что, если сломать? — учимся читать rustc</h1>
-      <div class="sub">Компилятор Rust не оставляет тебя гадать: он показывает строку и почти всегда даёт готовый фикс</div>
+      <h1 style="margin-top: 16px; font-size: 72px;">А что, если сломать?</h1>
+      <div class="sub">Учимся читать ошибки компилятора</div>
     </div>
   </div>
 
-  <div style="display: grid; grid-template-columns: 1fr 620px; gap: 32px; align-items: start;">
-    <div class="term">
-      <div class="term-head">
-        <span class="dot" style="background: #ef4444;"></span>
-        <span class="dot" style="background: #eab308;"></span>
-        <span class="dot" style="background: #22c55e;"></span>
-        <span class="title">cargo check — пример реального вывода rustc</span>
-      </div>
-      <div class="term-body">
-        <span class="hl">error[E0384]: cannot assign twice to immutable variable `count`</span>
-        <div class="line"> <span class="ptr">--&gt;</span> src/main.rs:3:5</div>
-        <div class="line">  <span class="ptr">|</span></div>
-        <div class="line"><span class="ptr">2 |</span>     <span class="code">let count = 5;</span></div>
-        <div class="line">  <span class="ptr">|</span>     <span class="ptr">----- first assignment to `count`</span></div>
-        <span class="hl accent">3 |     count = 6;<br>  |     ^^^^^^^^^ cannot assign twice to immutable variable</span>
-        <div class="line">  <span class="ptr">|</span></div>
-        <span class="hl ok">help: consider making this binding mutable</span>
-        <div class="line">  <span class="ptr">|</span></div>
-        <div class="line"><span class="ptr">2 |</span>     <span class="code">let <span class="kw">mut</span> count = 5;</span></div>
-        <div class="line">  <span class="ptr">|</span>     <span class="kw">+++</span></div>
-      </div>
+  <div class="term">
+    <div class="term-head">
+      <span class="dot" style="background: #f87171;"></span>
+      <span class="dot" style="background: #facc15;"></span>
+      <span class="dot" style="background: #4ade80;"></span>
+      <span class="title">cargo check</span>
     </div>
-
-    <div class="callouts">
-      <div class="callout err">
-        <span class="tag">Шаг 1 · код и суть</span>
-        <h3>Что именно пошло не так</h3>
-        <p>У каждой ошибки есть номер (E0384) — его можно раскрыть через <code>rustc --explain</code>.</p>
-      </div>
-      <div class="callout">
-        <span class="tag">Шаг 2 · строка и стрелки</span>
-        <h3>Где именно сломалось</h3>
-        <p>Символы <code>^^^</code> подчёркивают точную строку и выражение, нарушившее правило.</p>
-      </div>
-      <div class="callout ok">
-        <span class="tag">Шаг 3 · подсказка help</span>
-        <h3>Как починить за секунду</h3>
-        <p>Внизу rustc прямо показывает правку: добавить <code>mut</code> на второй строке.</p>
-      </div>
+    <div class="term-body">
+      <span class="hl">error[E0384]: cannot assign twice</span>
+      <div class="line"> <span class="ptr">--&gt;</span> src/main.rs:3:5</div>
+      <div class="line"><span class="ptr">2 |</span> <span class="code">let count = 5;</span></div>
+      <span class="hl accent">3 | <span class="code">count = 6;</span>
+  | <span class="ptr">^^^^^^^^^</span> cannot assign twice</span>
+      <span class="hl ok">help: consider making this binding mutable</span>
+      <div class="line"><span class="ptr">2 |</span> <span class="code">let <span class="kw">mut</span> count = 5;</span></div>
     </div>
   </div>
 
-  <div class="note">Читай ошибку сверху вниз: <b>что</b> сломалось → <b>где</b> → <b>как починить</b>. Третий пункт часто уже готов.</div>
+  <div class="callouts" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px;">
+    <div class="callout err">
+      <span class="tag">Шаг 1</span>
+      <h3>Что сломалось</h3>
+      <p>У ошибки есть номер: <code>rustc --explain E0384</code></p>
+    </div>
+    <div class="callout">
+      <span class="tag">Шаг 2</span>
+      <h3>Где сломалось</h3>
+      <p>Символы <code>^^^</code> показывают точную строку</p>
+    </div>
+    <div class="callout ok">
+      <span class="tag">Шаг 3</span>
+      <h3>Как починить</h3>
+      <p><code>help</code> сразу даёт готовую правку</p>
+    </div>
+  </div>
+
+  <div class="note">Читай ошибку сверху вниз: <b>что</b> → <b>где</b> → <b>как починить</b>.</div>
 </div>
 
 <script>
