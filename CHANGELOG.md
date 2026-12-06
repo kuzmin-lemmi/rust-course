@@ -1,5 +1,8 @@
 # История изменений
 
+## 2026-12-06
+- Подготовлен черновик Урока 1.2 (`modules/stage-1/module-01-basics/02-variables-mut-shadowing.md`: 4 теоретических шага, 3 ошибки `rustc`, 3 квиза) и расширенная практика из 5 задач (`exercises/stage-1/module-01-basics/lesson-02/`), эталонных решений (`solutions/stage-1/src/bin/s1_m1_l02_t01..t05.rs`) и тестов (`solutions/stage-1/tests/m1_l02_tests.rs`). Локальный запуск и проверка компилятором оставлены автору по договорённости.
+
 ## 2026-12-05
 - Настроен Cargo-пакет и скрипт автопроверки решений (`solutions/stage-1/`, `scripts/check_rust.ps1`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
 - Подготовлен и расширен пилотный кодовый Урок 1.1 (`modules/stage-1/module-01-basics/01-hello-cargo.md`: 4 теоретических шага, 3 реальные ошибки `rustc`, 3 квиза) с тремя задачами (`exercises/stage-1/module-01-basics/lesson-01/`), эталонными решениями и автотестами (`solutions/stage-1/`), проверенными `rustc 1.100.1`, `rustfmt`, `clippy` и `cargo test`.
