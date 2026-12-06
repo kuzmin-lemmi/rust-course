@@ -1,8 +1,21 @@
+use std::io;
+
 fn main() {
-    let nodes: u32 = 6;
-    let traffic_gb: u32 = 1_500;
-    let annual_plan = true;
-    let region: char = 'E';
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let nodes: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let traffic_gb: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let annual_plan: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let region: char = input.trim().parse().unwrap();
 
     let plan_name = if nodes >= 10 || traffic_gb >= 5_000 {
         "Enterprise"

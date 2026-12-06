@@ -1,3 +1,5 @@
+use std::io;
+
 /// Вычисляет скорость загрузки в Мбит/с (1 байт = 8 бит).
 /// При нулевых или отрицательных входных данных возвращает 0.0.
 fn download_speed_mbps(megabytes: f64, seconds: f64) -> f64 {
@@ -9,8 +11,16 @@ fn download_speed_mbps(megabytes: f64, seconds: f64) -> f64 {
 }
 
 fn main() {
-    println!("Тест 1: {:.2} Мбит/с", download_speed_mbps(100.0, 8.0));
-    println!("Тест 2: {:.2} Мбит/с", download_speed_mbps(25.0, 4.0));
-    println!("Тест 3: {:.2} Мбит/с", download_speed_mbps(100.0, 0.0));
-    println!("Тест 4: {:.2} Мбит/с", download_speed_mbps(-10.0, 5.0));
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let megabytes: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let seconds: f64 = input.trim().parse().unwrap();
+
+    println!(
+        "Скорость: {:.2} Мбит/с",
+        download_speed_mbps(megabytes, seconds)
+    );
 }

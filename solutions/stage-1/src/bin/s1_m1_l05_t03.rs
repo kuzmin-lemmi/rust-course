@@ -1,6 +1,13 @@
+use std::io;
+
 fn main() {
-    let max_connections: u32 = 100;
-    let mode: char = 'P';
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let max_connections: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let mode: char = input.trim().parse().unwrap();
 
     println!("До теста: лимит={max_connections}, режим={mode}");
 

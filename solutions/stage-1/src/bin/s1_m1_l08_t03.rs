@@ -1,3 +1,5 @@
+use std::io;
+
 /// Считает базовую стоимость товаров без скидки.
 fn calc_subtotal(price: f64, qty: u32) -> f64 {
     price * qty as f64
@@ -22,7 +24,17 @@ fn calc_final_price(price: f64, qty: u32, is_vip: bool) -> f64 {
 }
 
 fn main() {
-    println!("Заказ 1: {:.2}", calc_final_price(1_200.0, 3, true));
-    println!("Заказ 2: {:.2}", calc_final_price(1_500.0, 4, false));
-    println!("Заказ 3: {:.2}", calc_final_price(800.0, 2, false));
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let price: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let qty: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_vip: bool = input.trim().parse().unwrap();
+
+    println!("Итого: {:.2}", calc_final_price(price, qty, is_vip));
 }

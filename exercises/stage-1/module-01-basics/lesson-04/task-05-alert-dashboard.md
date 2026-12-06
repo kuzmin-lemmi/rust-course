@@ -1,14 +1,14 @@
 # Задача 1.4.5. Мини-табло статуса сервиса
 
 > **Урок:** 1.4. Логический тип `bool`, символы `char` и форматированный вывод
-> **Тип на Stepik:** Задача на программирование (проверка `stdout`)
+> **Тип на Stepik:** Задача на программирование (`stdin` → `stdout`)
 > **Уровень:** Уровень 1 (итоговый микро-тренажёр урока, 6–7 минут)
 
 ## Условие
 
 Собери мини-табло мониторинга узла, объединив логические флаги `bool`, проверку `char` и выравнивание колонок в `println!`.
 
-По исходным переменным из заготовки вычисли:
+По входным данным из заготовки вычисли:
 1. `is_overheated` — температура `temp_c >= 75.0`.
 2. `is_overloaded` — нагрузка `load_pct > 80`.
 3. `alert_active` — узел **не** на обслуживании (`!maintenance`) **и** при этом перегрет или перегружен (`is_overheated || is_overloaded`).
@@ -23,42 +23,83 @@
 
 ## Формат ввода
 
-Входных данных нет.
+Шесть строк: `node_id` (`u16`), `region` (`char`), `temp_c` (`f64`), `load_pct` (`u8`), `maintenance` (`bool`), `error_code` (`u16`).
 
 ## Формат вывода
 
-```text
-Узел: #0007 [E] (валидный регион: true)
-| Параметр |Значение|     Код|
-|Темп.     |  78.5 C|       -|
-|Нагрузка  |     84%|     1F7|
-Тревога: true
-```
+Пять строк строго по образцу из тестов.
 
 ## Заготовка кода (Stepik)
 
 ```rust
+use std::io;
+
 fn main() {
-    let node_id: u16 = 7;
-    let region: char = 'E';
-    let temp_c: f64 = 78.46;
-    let load_pct: u8 = 84;
-    let maintenance = false;
-    let error_code: u16 = 503;
+    // Чтение входных данных (готовый блок)
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let node_id: u16 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let region: char = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let temp_c: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let load_pct: u8 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let maintenance: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let error_code: u16 = input.trim().parse().unwrap();
 
     // Вычисли флаги и выведи 5 строк табло по формату из условия
 }
 ```
 
-## Открытый тест
+## Открытые тесты
 
-**Ввод:** *(пусто)*
-
-**Ожидаемый вывод:**
+**Тест 1**
+- Ввод:
+```text
+7
+E
+78.46
+84
+false
+503
+```
+- Вывод:
 ```text
 Узел: #0007 [E] (валидный регион: true)
 | Параметр |Значение|     Код|
 |Темп.     |  78.5 C|       -|
 |Нагрузка  |     84%|     1F7|
 Тревога: true
+```
+
+**Тест 2**
+- Ввод:
+```text
+12
+e
+62.1
+45
+true
+200
+```
+- Вывод:
+```text
+Узел: #0012 [e] (валидный регион: false)
+| Параметр |Значение|     Код|
+|Темп.     |  62.1 C|       -|
+|Нагрузка  |     45%|      C8|
+Тревога: false
 ```

@@ -1,7 +1,7 @@
 # Задача 1.8.3. Декомпозиция расчёта заказа на три функции
 
 > **Урок:** 1.8. Функции: параметры, возврат значений и декомпозиция
-> **Тип на Stepik:** Задача на программирование (проверка `stdout`)
+> **Тип на Stepik:** Задача на программирование (`stdin` → `stdout`)
 > **Уровень:** Уровень 1 (микро-тренажёр, 5–6 минут)
 
 ## Условие
@@ -15,39 +15,76 @@
    - иначе → `0.0`.
 3. `fn calc_final_price(price: f64, qty: u32, is_vip: bool) -> f64` — вызывает `calc_subtotal` и `calc_discount_pct` и возвращает `subtotal * (1.0 - discount_pct / 100.0)`.
 
-Функция `main()` уже проверяет три заказа.
+Функция `main()` уже считывает входные данные из `stdin` и печатает итог.
 
 ## Формат ввода
 
-Входных данных нет.
+Три строки: `price` (`f64`), `qty` (`u32`), `is_vip` (`bool`).
 
 ## Формат вывода
 
 ```text
-Заказ 1: 3060.00
-Заказ 2: 5400.00
-Заказ 3: 1600.00
+Итого: <значение:.2>
 ```
 
 ## Заготовка кода (Stepik)
 
 ```rust
+use std::io;
+
 // Реализуй calc_subtotal, calc_discount_pct и calc_final_price
 
 fn main() {
-    println!("Заказ 1: {:.2}", calc_final_price(1_200.0, 3, true));
-    println!("Заказ 2: {:.2}", calc_final_price(1_500.0, 4, false));
-    println!("Заказ 3: {:.2}", calc_final_price(800.0, 2, false));
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let price: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let qty: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_vip: bool = input.trim().parse().unwrap();
+
+    println!("Итого: {:.2}", calc_final_price(price, qty, is_vip));
 }
 ```
 
-## Открытый тест
+## Открытые тесты
 
-**Ввод:** *(пусто)*
-
-**Ожидаемый вывод:**
+**Тест 1**
+- Ввод:
 ```text
-Заказ 1: 3060.00
-Заказ 2: 5400.00
-Заказ 3: 1600.00
+1200.0
+3
+true
+```
+- Вывод:
+```text
+Итого: 3060.00
+```
+
+**Тест 2**
+- Ввод:
+```text
+1500.0
+4
+false
+```
+- Вывод:
+```text
+Итого: 5400.00
+```
+
+**Тест 3**
+- Ввод:
+```text
+800.0
+2
+false
+```
+- Вывод:
+```text
+Итого: 1600.00
 ```

@@ -1,5 +1,10 @@
+use std::io;
+
 fn main() {
-    let status_code: u16 = 429;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let status_code: u16 = input.trim().parse().unwrap();
+
     let status_class = status_code / 100;
 
     let category = if status_class == 2 {

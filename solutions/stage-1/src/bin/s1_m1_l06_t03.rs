@@ -1,7 +1,17 @@
+use std::io;
+
 fn main() {
-    let order_total: f64 = 3_400.0;
-    let weight_kg: f64 = 6.2;
-    let is_express = true;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let order_total: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let weight_kg: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_express: bool = input.trim().parse().unwrap();
 
     let base_delivery = if order_total >= 5_000.0 {
         0.0

@@ -1,7 +1,17 @@
+use std::io;
+
 fn main() {
-    let raw_millivolts: u32 = 3_340;
-    let offset_mv: i32 = -40;
-    let max_volts: f64 = 3.60;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let raw_millivolts: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let offset_mv: i32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let max_volts: f64 = input.trim().parse().unwrap();
 
     let voltage = {
         let adjusted_mv = raw_millivolts as i32 + offset_mv;

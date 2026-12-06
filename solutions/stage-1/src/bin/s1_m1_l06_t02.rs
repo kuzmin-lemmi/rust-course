@@ -1,5 +1,9 @@
+use std::io;
+
 fn main() {
-    let temp_c: i32 = 88;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let temp_c: i32 = input.trim().parse().unwrap();
 
     let zone = if temp_c >= 95 {
         "критический перегрев"

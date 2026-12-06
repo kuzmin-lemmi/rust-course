@@ -1,3 +1,5 @@
+use std::io;
+
 /// Считает суммарную паузу (в мс) при экспоненциальном росте задержки с потолком max_ms.
 fn total_backoff_ms(attempts: u32, base_ms: u32, max_ms: u32) -> u32 {
     if attempts == 0 {
@@ -17,7 +19,20 @@ fn total_backoff_ms(attempts: u32, base_ms: u32, max_ms: u32) -> u32 {
 }
 
 fn main() {
-    println!("0 попыток: {} мс", total_backoff_ms(0, 100, 1_000));
-    println!("3 попытки: {} мс", total_backoff_ms(3, 100, 1_000));
-    println!("5 попыток: {} мс", total_backoff_ms(5, 200, 500));
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let attempts: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let base_ms: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let max_ms: u32 = input.trim().parse().unwrap();
+
+    println!(
+        "Суммарная пауза: {} мс",
+        total_backoff_ms(attempts, base_ms, max_ms)
+    );
 }

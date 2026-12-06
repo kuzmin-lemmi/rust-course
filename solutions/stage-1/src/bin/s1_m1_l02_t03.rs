@@ -1,8 +1,14 @@
-// Ручной обмен нужен методически: ссылки (&mut) и std::mem::swap ещё не изучены.
+use std::io;
+
 #[allow(clippy::manual_swap)]
 fn main() {
-    let mut primary_port = 8080;
-    let mut backup_port = 9090;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let mut primary_port: i32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let mut backup_port: i32 = input.trim().parse().unwrap();
 
     println!("До: primary={primary_port}, backup={backup_port}");
 

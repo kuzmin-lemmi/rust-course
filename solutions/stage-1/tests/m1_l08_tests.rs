@@ -1,12 +1,4 @@
-use std::process::Command;
-
-fn run_bin(path: &str) -> String {
-    let output = Command::new(path)
-        .output()
-        .expect("не удалось запустить бинарник");
-    assert!(output.status.success());
-    String::from_utf8(output.stdout).expect("некорректный UTF-8")
-}
+use stage1_solutions::{run_bin, run_bin_with_stdin};
 
 #[test]
 fn task_01_fix_signatures_output() {
@@ -16,45 +8,72 @@ fn task_01_fix_signatures_output() {
 
 #[test]
 fn task_02_early_return_validator_output() {
-    let stdout = run_bin(env!("CARGO_BIN_EXE_s1_m1_l08_t02"));
+    let bin = env!("CARGO_BIN_EXE_s1_m1_l08_t02");
     assert_eq!(
-        stdout,
-        concat!(
-            "Тест 1: 100.00 Мбит/с\n",
-            "Тест 2: 50.00 Мбит/с\n",
-            "Тест 3: 0.00 Мбит/с\n",
-            "Тест 4: 0.00 Мбит/с\n"
-        )
+        run_bin_with_stdin(bin, "100.0\n8.0\n"),
+        "Скорость: 100.00 Мбит/с\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "25.0\n4.0\n"),
+        "Скорость: 50.00 Мбит/с\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "100.0\n0.0\n"),
+        "Скорость: 0.00 Мбит/с\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "-10.0\n5.0\n"),
+        "Скорость: 0.00 Мбит/с\n"
     );
 }
 
 #[test]
 fn task_03_order_decomposition_output() {
-    let stdout = run_bin(env!("CARGO_BIN_EXE_s1_m1_l08_t03"));
+    let bin = env!("CARGO_BIN_EXE_s1_m1_l08_t03");
     assert_eq!(
-        stdout,
-        "Заказ 1: 3060.00\nЗаказ 2: 5400.00\nЗаказ 3: 1600.00\n"
+        run_bin_with_stdin(bin, "1200.0\n3\ntrue\n"),
+        "Итого: 3060.00\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "1500.0\n4\nfalse\n"),
+        "Итого: 5400.00\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "800.0\n2\nfalse\n"),
+        "Итого: 1600.00\n"
     );
 }
 
 #[test]
 fn task_04_retry_backoff_fn_output() {
-    let stdout = run_bin(env!("CARGO_BIN_EXE_s1_m1_l08_t04"));
+    let bin = env!("CARGO_BIN_EXE_s1_m1_l08_t04");
     assert_eq!(
-        stdout,
-        "0 попыток: 0 мс\n3 попытки: 700 мс\n5 попыток: 2100 мс\n"
+        run_bin_with_stdin(bin, "0\n100\n1000\n"),
+        "Суммарная пауза: 0 мс\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "3\n100\n1000\n"),
+        "Суммарная пауза: 700 мс\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "5\n200\n500\n"),
+        "Суммарная пауза: 2100 мс\n"
     );
 }
 
 #[test]
 fn task_05_server_health_report_output() {
-    let stdout = run_bin(env!("CARGO_BIN_EXE_s1_m1_l08_t05"));
+    let bin = env!("CARGO_BIN_EXE_s1_m1_l08_t05");
     assert_eq!(
-        stdout,
-        concat!(
-            "#0001 | [O] | healthy=true  | cpu= 42% | temp=58 C\n",
-            "#0002 | [W] | healthy=false | cpu= 88% | temp=72 C\n",
-            "#0003 | [C] | healthy=false | cpu= 95% | temp=93 C\n"
-        )
+        run_bin_with_stdin(bin, "1\n42\n58\n0\n"),
+        "#0001 | [O] | healthy=true  | cpu= 42% | temp=58 C\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "2\n88\n72\n1\n"),
+        "#0002 | [W] | healthy=false | cpu= 88% | temp=72 C\n"
+    );
+    assert_eq!(
+        run_bin_with_stdin(bin, "3\n95\n93\n7\n"),
+        "#0003 | [C] | healthy=false | cpu= 95% | temp=93 C\n"
     );
 }

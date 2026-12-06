@@ -1,6 +1,14 @@
+use std::io;
+
 fn main() {
-    let target_mb: u32 = 500;
-    let mut current_mb: u32 = 16;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let mut current_mb: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let target_mb: u32 = input.trim().parse().unwrap();
+
     let mut doublings: u32 = 0;
 
     let buffer_mb = loop {

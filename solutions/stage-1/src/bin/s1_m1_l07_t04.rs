@@ -1,6 +1,14 @@
+use std::io;
+
 fn main() {
-    let mut pending: u32 = 135;
-    let batch: u32 = 30;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let mut pending: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let batch: u32 = input.trim().parse().unwrap();
+
     let mut ticks: u32 = 0;
     let mut last_batch: u32 = 0;
 

@@ -1,8 +1,21 @@
+use std::io;
+
 fn main() {
-    let item_price: f64 = 850.0;
-    let quantity: u32 = 3;
-    let discount_pct: f64 = 10.0;
-    let delivery_fee: f64 = 190.0;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let item_price: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let quantity: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let discount_pct: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let delivery_fee: f64 = input.trim().parse().unwrap();
 
     let final_total: f64 = {
         let subtotal = item_price * quantity as f64;

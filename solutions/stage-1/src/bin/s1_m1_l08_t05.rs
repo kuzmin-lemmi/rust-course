@@ -1,3 +1,5 @@
+use std::io;
+
 /// Проверяет, находится ли узел в полностью здоровом состоянии.
 fn is_node_healthy(cpu_pct: u8, temp_c: i32, errors: u32) -> bool {
     cpu_pct < 85 && temp_c < 80 && errors == 0
@@ -24,7 +26,21 @@ fn print_node_status(id: u16, cpu_pct: u8, temp_c: i32, errors: u32) {
 }
 
 fn main() {
-    print_node_status(1, 42, 58, 0);
-    print_node_status(2, 88, 72, 1);
-    print_node_status(3, 95, 93, 7);
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let id: u16 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let cpu_pct: u8 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let temp_c: i32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let errors: u32 = input.trim().parse().unwrap();
+
+    print_node_status(id, cpu_pct, temp_c, errors);
 }

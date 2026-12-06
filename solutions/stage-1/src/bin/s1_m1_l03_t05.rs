@@ -1,8 +1,21 @@
+use std::io;
+
 fn main() {
-    let ping_1: u32 = 18;
-    let ping_2: u32 = 25;
-    let ping_3: u32 = 31;
-    let limit_ms: f64 = 30.0;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let ping_1: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let ping_2: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let ping_3: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let limit_ms: f64 = input.trim().parse().unwrap();
 
     let sum_ms = ping_1 + ping_2 + ping_3;
     let avg_int = sum_ms / 3;

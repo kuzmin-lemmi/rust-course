@@ -1,5 +1,9 @@
+use std::io;
+
 fn main() {
-    let total_bytes: u64 = 2_621_440;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let total_bytes: u64 = input.trim().parse().unwrap();
 
     let kilobytes = total_bytes / 1024;
     let full_megabytes = total_bytes / (1024 * 1024);

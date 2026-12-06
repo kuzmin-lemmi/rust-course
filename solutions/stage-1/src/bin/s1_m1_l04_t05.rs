@@ -1,10 +1,29 @@
+use std::io;
+
 fn main() {
-    let node_id: u16 = 7;
-    let region: char = 'E';
-    let temp_c: f64 = 78.46;
-    let load_pct: u8 = 84;
-    let maintenance = false;
-    let error_code: u16 = 503;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let node_id: u16 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let region: char = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let temp_c: f64 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let load_pct: u8 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let maintenance: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let error_code: u16 = input.trim().parse().unwrap();
 
     let is_overheated = temp_c >= 75.0;
     let is_overloaded = load_pct > 80;

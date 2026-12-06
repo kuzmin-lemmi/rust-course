@@ -1,11 +1,33 @@
+use std::io;
+
 fn main() {
-    let is_authenticated = true;
-    let is_admin = false;
-    let is_banned = false;
-    let trust_score: u32 = 85;
-    let failed_logins: u32 = 3;
-    let active_nodes: u32 = 0;
-    let pending_requests: u32 = 120;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_authenticated: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_admin: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let is_banned: bool = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let trust_score: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let failed_logins: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let active_nodes: u32 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let pending_requests: u32 = input.trim().parse().unwrap();
 
     let can_read = is_authenticated && !is_banned;
     let can_edit = can_read && (is_admin || trust_score >= 80);

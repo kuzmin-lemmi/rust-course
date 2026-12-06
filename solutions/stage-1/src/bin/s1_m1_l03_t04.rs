@@ -1,6 +1,13 @@
+use std::io;
+
 fn main() {
-    let brightness: u8 = 240;
-    let packet_id: u8 = 254;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    let brightness: u8 = input.trim().parse().unwrap();
+
+    input.clear();
+    io::stdin().read_line(&mut input).unwrap();
+    let packet_id: u8 = input.trim().parse().unwrap();
 
     let boosted = brightness.saturating_add(40);
     let dimmed = brightness.saturating_sub(250);
