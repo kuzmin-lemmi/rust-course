@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вопросы, до которых ты дойдёшь сам</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Вопросы, до которых ты дойдёшь сам</h1>
+    <div class="sub">Ответы на них ждут во второй ступени</div>
+  </div>
+
+  <div class="matrix-head" style="grid-template-columns: 1fr 110px 1fr;">
+    <div class="stage" style="text-align: left;">Вопрос</div>
+    <div></div>
+    <div class="stage" style="text-align: left; color: var(--ok); border-bottom-color: var(--ok);">Ответ в Ступени 2</div>
+  </div>
+
+  <div class="matrix-row" style="grid-template-columns: 1fr 110px 1fr;">
+    <div class="row-label">
+      <div class="desc" style="font-size: 38px; color: var(--text);">Как хранить список произвольной длины, а не массив?</div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 74 40"><path d="M4 20h60"/><path d="M52 8l14 12-14 12"/></svg></div>
+    <div class="cell ok">
+      <div class="verdict"><code>Vec&lt;T&gt;</code> и <code>HashMap</code></div>
+      <div class="detail">Коллекции стандартной библиотеки</div>
+    </div>
+  </div>
+
+  <div class="matrix-row" style="grid-template-columns: 1fr 110px 1fr;">
+    <div class="row-label">
+      <div class="desc" style="font-size: 38px; color: var(--text);">Как вернуть подробную причину ошибки вместо <code>true</code> или <code>false</code>?</div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 74 40"><path d="M4 20h60"/><path d="M52 8l14 12-14 12"/></svg></div>
+    <div class="cell ok">
+      <div class="verdict"><code>Option</code> и <code>Result</code></div>
+      <div class="detail">Значение есть или понятно, почему его нет</div>
+    </div>
+  </div>
+
+  <div class="matrix-row" style="grid-template-columns: 1fr 110px 1fr;">
+    <div class="row-label">
+      <div class="desc" style="font-size: 38px; color: var(--text);">Как устроены строки, память и владение?</div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 74 40"><path d="M4 20h60"/><path d="M52 8l14 12-14 12"/></svg></div>
+    <div class="cell ok">
+      <div class="verdict">Ownership, Borrowing</div>
+      <div class="detail">На наглядных схемах</div>
+    </div>
+  </div>
+
+  <div class="note">Темы не «забыли», а <b>отложили</b>: сначала ты научишься задавать такие вопросы.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

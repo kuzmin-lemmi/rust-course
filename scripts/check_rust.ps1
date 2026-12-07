@@ -1,5 +1,5 @@
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
-$manifest = "c:\Users\admin\Desktop\rust\solutions\stage-1\Cargo.toml"
+$manifest = Join-Path $PSScriptRoot "..\solutions\stage-1\Cargo.toml"
 
 Write-Host "=== 1. cargo fmt --check ==="
 cargo fmt --manifest-path $manifest -- --check

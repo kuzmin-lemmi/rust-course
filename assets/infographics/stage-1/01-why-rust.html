@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Почему вокруг Rust столько шума</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Почему вокруг Rust столько шума</h1>
+    <div class="sub">Раньше приходилось выбирать: скорость или безопасность памяти</div>
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card err">
+      <div class="tag">Скорость</div>
+      <h2>C / C++</h2>
+      <ul class="list">
+        <li>Быстро и экономно</li>
+        <li>Ошибка в памяти — падение или дыра в безопасности</li>
+      </ul>
+      <div class="result err">Быстро, но легко выстрелить в ногу</div>
+    </div>
+
+    <div class="card warn">
+      <div class="tag">Удобство</div>
+      <h2>Python · JS · C#</h2>
+      <ul class="list">
+        <li>Мягкий старт, память чистит сборщик мусора</li>
+        <li>Плата: скорость, паузы, сотни МБ памяти</li>
+      </ul>
+      <div class="result warn">Удобно, но платишь ресурсами</div>
+    </div>
+
+    <div class="card featured">
+      <div class="tag">Без компромисса</div>
+      <h2>Rust</h2>
+      <ul class="list">
+        <li>Скорость C без сборщика мусора</li>
+        <li>Компилятор ловит ошибки памяти до запуска</li>
+      </ul>
+      <div class="result">Собралось — значит работает</div>
+    </div>
+  </div>
+
+  <div class="note">Ошибки памяти ищет не пользователь в продакшене, а компилятор <code>rustc</code> на твоём компьютере.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

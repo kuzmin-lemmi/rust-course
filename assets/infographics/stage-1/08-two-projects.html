@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Два рабочих мини-проекта</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Два рабочих мини-проекта</h1>
+    <div class="sub">Собираем цельную программу на экваторе и в финале</div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="tag">Конец Модуля 3</div>
+      <h2>Анализатор телеметрии</h2>
+      <div class="nodes cols-2" style="margin-top: 18px;">
+        <div class="node"><div class="num">Вход</div><div class="d">Пакеты от датчиков, в том числе битые</div></div>
+        <div class="node"><div class="num">Логика</div><div class="d">Отсев мусора и поиск серий сбоев</div></div>
+      </div>
+      <div class="chips"><span class="chip">циклы</span><span class="chip">функции</span><span class="chip">массивы</span></div>
+      <div class="result" style="margin-top: 22px;">Программа, которая обрабатывает данные</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Конец Модуля 6</div>
+      <h2>Диспетчер умного лифта</h2>
+      <div class="nodes cols-2" style="margin-top: 18px;">
+        <div class="node"><div class="num">Вход</div><div class="d">Вызов этажа, двери, поездка, авария</div></div>
+        <div class="node"><div class="num">Логика</div><div class="d">Запрет ехать с открытыми дверями</div></div>
+      </div>
+      <div class="chips"><span class="chip">struct</span><span class="chip">enum</span><span class="chip">match</span></div>
+      <div class="result" style="margin-top: 22px;">Модель, на которую навешиваются любые правила</div>
+    </div>
+  </div>
+
+  <div class="note">Это <b>не игрушечные задачки</b>: та же схема пригодится в разборе логов и роутере команд.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

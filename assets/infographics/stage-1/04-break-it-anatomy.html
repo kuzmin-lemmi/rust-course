@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>А что, если сломать? — учимся читать rustc</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head with-avatar">
+    <div class="avatar"><img src="../../branding/avatar-stage1.jpg" alt="Киборг-наставник"></div>
+    <div>
+      <span class="badge">Рубрика в каждом уроке</span>
+      <h1 style="margin-top: 16px; font-size: 72px;">А что, если сломать?</h1>
+      <div class="sub">Учимся читать ошибки компилятора</div>
+    </div>
+  </div>
+
+  <div class="term">
+    <div class="term-head">
+      <span class="dot" style="background: #f87171;"></span>
+      <span class="dot" style="background: #facc15;"></span>
+      <span class="dot" style="background: #4ade80;"></span>
+      <span class="title">cargo check</span>
+    </div>
+    <div class="term-body">
+      <span class="hl">error[E0384]: cannot assign twice</span>
+      <div class="line"> <span class="ptr">--&gt;</span> src/main.rs:3:5</div>
+      <div class="line"><span class="ptr">2 |</span> <span class="code">let count = 5;</span></div>
+      <span class="hl accent">3 | <span class="code">count = 6;</span>
+  | <span class="ptr">^^^^^^^^^</span> cannot assign twice</span>
+      <span class="hl ok">help: consider making this binding mutable</span>
+      <div class="line"><span class="ptr">2 |</span> <span class="code">let <span class="kw">mut</span> count = 5;</span></div>
+    </div>
+  </div>
+
+  <div class="callouts" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px;">
+    <div class="callout err">
+      <span class="tag">Шаг 1</span>
+      <h3>Что сломалось</h3>
+      <p>У ошибки есть номер: <code>rustc --explain E0384</code></p>
+    </div>
+    <div class="callout">
+      <span class="tag">Шаг 2</span>
+      <h3>Где сломалось</h3>
+      <p>Символы <code>^^^</code> показывают точную строку</p>
+    </div>
+    <div class="callout ok">
+      <span class="tag">Шаг 3</span>
+      <h3>Как починить</h3>
+      <p><code>help</code> сразу даёт готовую правку</p>
+    </div>
+  </div>
+
+  <div class="note">Читай ошибку сверху вниз: <b>что</b> → <b>где</b> → <b>как починить</b>.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

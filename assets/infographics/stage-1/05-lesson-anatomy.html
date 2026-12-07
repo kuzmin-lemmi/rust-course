@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как устроен один урок на Stepik</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Как устроен один урок</h1>
+    <div class="sub">Понял идею → сломал код → проверил себя → закрепил руками</div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="tag">Шаг 1 · 5–7 минут</div>
+      <h3>Короткая теория</h3>
+      <p>1–2 экрана текста и сразу рабочий пример кода.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 2 · разбор rustc</div>
+      <h3>А что, если сломать?</h3>
+      <p>Портим код, читаем настоящую ошибку и чиним её.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 3 · разминка</div>
+      <h3>2 быстрых квиза</h3>
+      <p>Скомпилируется ли код и что он выведет.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Шаг 4 · практика</div>
+      <h3>3 задачи на код</h3>
+      <p>Пишешь функцию — Stepik сразу гоняет автотесты.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 24px;">
+    <div class="tag" style="color: var(--text-3);">Три привычки, которые дают результат</div>
+    <div class="nodes cols-3" style="margin-top: 20px;">
+      <div class="node"><div class="t">1. Пиши руками</div><div class="d">Синтаксис запоминается через пальцы</div></div>
+      <div class="node"><div class="t">2. Чини первую ошибку</div><div class="d">Остальные часто исчезнут сами</div></div>
+      <div class="node"><div class="t">3. 30–40 минут, но регулярно</div><div class="d">4–5 подходов в неделю</div></div>
+    </div>
+  </div>
+
+  <div class="note">Короткая теория и сразу код: <b>руки работают раньше, чем голова устанет</b>.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

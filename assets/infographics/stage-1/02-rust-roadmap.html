@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Путь Rust-разработчика: три ступени</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Путь Rust-разработчика</h1>
+    <div class="sub">Три ступени: от первой программы до своего приложения</div>
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card featured">
+      <div class="tag">Ступень 1 · ты здесь</div>
+      <h2>База и типы</h2>
+      <ul class="list">
+        <li>Инструменты: Cargo, rustc, clippy</li>
+        <li>Переменные, циклы, функции</li>
+        <li>Массивы, срезы, ссылки</li>
+        <li><code>struct</code>, <code>enum</code>, <code>match</code></li>
+      </ul>
+      <div class="result accent">2 мини-проекта</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Ступень 2</div>
+      <h2>Ядро языка</h2>
+      <ul class="list">
+        <li>Методы, типажи, обобщения</li>
+        <li><code>Vec</code>, <code>String</code>, <code>HashMap</code></li>
+        <li><code>Option</code> и <code>Result</code></li>
+        <li>Память: Ownership, Borrowing</li>
+      </ul>
+      <div class="result">Движок с тестами</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Ступень 3</div>
+      <h2>Прикладной Rust</h2>
+      <ul class="list">
+        <li>Файлы и JSON через <code>serde</code></li>
+        <li>Потоки и асинхронность на Tokio</li>
+        <li>Десктопное приложение на Tauri</li>
+      </ul>
+      <div class="result">Своё приложение</div>
+    </div>
+  </div>
+
+  <div class="note">Дальше открыта любая специализация: бэкенд, десктоп, CLI-утилиты, системы и железо, WebAssembly.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

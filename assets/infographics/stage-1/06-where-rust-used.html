@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Где на Rust пишут сегодня</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Где на Rust пишут сегодня</h1>
+    <div class="sub">Не игрушка для энтузиастов, а рабочий инструмент в продакшене</div>
+  </div>
+
+  <div class="grid cols-3">
+    <div class="card">
+      <div class="tag">Системы</div>
+      <h2>Системный код</h2>
+      <p>Драйверы и модули ядра</p>
+      <div class="chips"><span class="chip">Linux</span><span class="chip">Windows</span><span class="chip">Android</span></div>
+    </div>
+    <div class="card">
+      <div class="tag">Инструменты</div>
+      <h2>Консольные утилиты</h2>
+      <p>Поиск по коду и линтеры</p>
+      <div class="chips"><span class="chip">ripgrep</span><span class="chip">ruff</span></div>
+    </div>
+    <div class="card">
+      <div class="tag">Сервисы</div>
+      <h2>Бэкенд и сети</h2>
+      <p>Нагруженные сервисы без пауз</p>
+      <div class="chips"><span class="chip">Discord</span><span class="chip">Cloudflare</span><span class="chip">AWS</span></div>
+    </div>
+    <div class="card">
+      <div class="tag">Десктоп</div>
+      <h2>Приложения с окнами</h2>
+      <p>Несколько мегабайт вместо сотен</p>
+      <div class="chips"><span class="chip">Tauri</span></div>
+    </div>
+    <div class="card">
+      <div class="tag">Браузер</div>
+      <h2>Код в браузере</h2>
+      <p>Тяжёлые вычисления на странице</p>
+      <div class="chips"><span class="chip">WebAssembly</span></div>
+    </div>
+    <div class="card">
+      <div class="tag">Железо</div>
+      <h2>Прошивки</h2>
+      <p>Памяти мало, а падать нельзя</p>
+      <div class="chips"><span class="chip">embedded</span><span class="chip">no_std</span></div>
+    </div>
+  </div>
+
+  <div class="note">Везде одно требование: программе нужно быть <b>быстрой и предсказуемой</b> одновременно.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>

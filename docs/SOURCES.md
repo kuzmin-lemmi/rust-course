@@ -20,3 +20,16 @@
 - The Rust Programming Language (Rust Book): https://doc.rust-lang.org/book/
 - Rust by Example: https://doc.rust-lang.org/rust-by-example/
 - Документация Tauri v2: https://v2.tauri.app/
+
+## 4. Шрифты инфографики (`assets/fonts/`)
+
+Шрифты подключены локально, чтобы рендер иллюстраций не зависел от сети и от шрифтов на машине.
+
+| Шрифт | Файлы | Лицензия | Источник |
+|---|---|---|---|
+| Inter | `inter-{cyrillic,latin}-{500,600,700,800}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/` |
+| JetBrains Mono | `jetbrains-mono-{cyrillic,latin}-{500,700}.woff2` | SIL Open Font License 1.1 | Fontsource CDN: `https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/` |
+
+Условия OFL-1.1 позволяют свободно использовать, встраивать и распространять шрифты, в том числе
+в коммерческих материалах, при сохранении уведомления об авторском праве и лицензии. Текст лицензии:
+https://openfontlicense.org. Сами файлы шрифтов в репозитории не изменялись.

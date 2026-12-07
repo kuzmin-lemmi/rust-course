@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Почему мы учим Rust в таком порядке</title>
+<link rel="stylesheet" href="../template.css">
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div class="kicker"></div>
+    <h1>Почему мы учим Rust в таком порядке</h1>
+    <div class="sub">Одно и то же содержание, два порядка изучения</div>
+  </div>
+
+  <div class="scheme">
+    <div class="panel err">
+      <div class="panel-head"><span class="pill">Как часто бывает</span><span class="title">Сложные темы сразу</span></div>
+      <div class="nodes cols-4">
+        <div class="node">
+          <div class="num">Шаг 1</div>
+          <div class="t">Переменные и типы</div>
+          <div class="d">Первые программы</div>
+        </div>
+        <div class="node">
+          <div class="num">Шаг 2</div>
+          <div class="t">Ownership, Borrowing, Lifetimes</div>
+          <div class="d">Всё сразу</div>
+        </div>
+        <div class="node warn">
+          <div class="num">Шаг 3</div>
+          <div class="t">Бой с компилятором</div>
+          <div class="d">Программы ещё не получаются, а уже чинишь память</div>
+        </div>
+        <div class="node err">
+          <div class="num">Итог</div>
+          <div class="t">Стена</div>
+          <div class="d">Код заброшен</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel ok">
+      <div class="panel-head"><span class="pill">Как у нас</span><span class="title">Сначала язык, потом память</span></div>
+      <div class="nodes cols-4">
+        <div class="node ok">
+          <div class="num">Этот курс</div>
+          <div class="t">Синтаксис и типы</div>
+        </div>
+        <div class="node ok">
+          <div class="num">Этот курс</div>
+          <div class="t">Свои типы и match</div>
+        </div>
+        <div class="node ok">
+          <div class="num">Результат</div>
+          <div class="t">Два проекта</div>
+          <div class="d">Руки привыкли к языку</div>
+        </div>
+        <div class="node later">
+          <div class="num">Ступень 2</div>
+          <div class="t">Память и коллекции</div>
+          <div class="d">На готовой базе</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Темы не выкинуты, а <b>переставлены</b>: к памяти ты придёшь, уже умея писать программы.</div>
+</div>
+
+<script>
+  window.addEventListener("load", function () {
+    var h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+    document.documentElement.setAttribute("data-canvas-height", String(h));
+  });
+</script>
+</body>
+</html>
