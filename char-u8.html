@@ -456,11 +456,11 @@ function drawCharU8(animate) {
   let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
   out += g(...pStack, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="54" rx="195" ry="86"/>', k);
   let stack = base(118, 134, 'Стек функции main') + g(...pos(120, 0, -18), txt(0, 0, 'размер ячейки', 16, side));
-  // 3 cells: u8 (1B, narrow), char 'Ж' (4B, wide), char '🦀' (4B, wide)
+  // 3 cells: u8 (1B, narrow), char 'Ж' (4B, wide), char '🦀' (4B, wide) — all immutable (copper)
   const items = [
-    { x: -94, y: -116, w: 62, d: 68, val: "b'A'", fl: 'u8 · 1Б', sl: '65', st: active === 0 ? 'mut' : 'const', cls: 'c0' },
-    { x: -94, y: -32, w: 188, d: 68, val: "'Ж'", fl: 'char · 4 Б', sl: 'U+0416', st: active === 1 ? 'mut' : active > 1 ? 'const' : 'empty', cls: 'c1' },
-    { x: -94, y: 52, w: 188, d: 68, val: "'🦀'", fl: 'char · 4 Б', sl: 'U+1F980', st: active === 2 ? 'mut' : 'empty', cls: 'c2' },
+    { x: -94, y: -116, w: 62, d: 68, val: "b'A'", fl: 'u8 · 1Б', sl: '65', st: active === 0 ? 'const' : 'shadow', cls: 'c0' },
+    { x: -94, y: -32, w: 188, d: 68, val: "'Ж'", fl: 'char · 4 Б', sl: 'U+0416', st: active === 1 ? 'const' : active > 1 ? 'shadow' : 'empty', cls: 'c1' },
+    { x: -94, y: 52, w: 188, d: 68, val: "'🦀'", fl: 'char · 4 Б', sl: 'U+1F980', st: active === 2 ? 'const' : 'empty', cls: 'c2' },
   ];
   for (const it of items) {
     stack += stackSlot(it.x, it.y, it.w, it.d, it.st === 'empty' ? '' : it.val, it.st === 'empty' ? '' : it.fl, it.st === 'empty' ? '' : it.sl, it.st, it.cls);
@@ -487,48 +487,50 @@ function drawScope(animate) {
   const innerLive = op === 'scInner' || op === 'scMut';
   const innerFreed = op === 'scExit' || op === 'scPrint';
   const timeoutVal = (op === 'scMut' || op === 'scExit' || op === 'scPrint') ? '45' : '30';
-  const hasOut = op === 'scPrint';
-  const [w, h, pOuter, pInner, k, pTerm, tk] = small
-    ? [640, 780, [195, 200], [450, 385], .70, [320, 625], .78]
-    : [845, 395, [215, 195], [600, 175], .96, [405, 345], .82];
+  const [w, h, pMain, k, pTerm, tk] = small
+    ? [640, 760, [320, 275], .76, [320, 610], .82]
+    : [850, 395, [305, 200], .95, [705, 235], 1.02];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', headOf(step) + '. ' + step.text);
   let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
-  // Outer main stack frame
-  out += g(...pOuter, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="52" rx="170" ry="78"/>', k);
-  let outer = base(102, 122, 'Область main') + g(...pos(104, 0, -18), txt(0, 0, 'живёт до конца', 15, side));
-  outer += stackSlot(-74, -104, 148, 92, timeoutVal, 'timeout · i32', 'mut', 'mut', 'sc-timeout');
-  outer += stackSlot(-74, 8, 148, 92, '3', 'retries · i32', innerLive ? 'в тени' : 'видна', innerLive ? 'shadow' : 'const', 'sc-retries-out');
-  out += g(...pOuter, outer, k);
-  // Inner block { ... } frame
-  const innerDim = innerFreed ? ' opacity=".55"' : !innerLive ? ' opacity=".45"' : '';
-  out += g(...pInner, '<ellipse filter="url(#shadow)" fill="black" opacity=".46" cy="48" rx="150" ry="68"/>', k);
-  let inner = `<g${innerDim}>` + base(98, 92, 'Блок { ... }') + g(...pos(100, 0, -18), txt(0, 0, innerFreed ? 'удалён на }' : innerLive ? 'активен' : 'ещё не открыт', 15, side));
-  inner += stackSlot(-70, -56, 140, 108, innerLive ? '10' : innerFreed ? '10' : '', innerLive || innerFreed ? 'retries · i32' : '', innerFreed ? 'освобождено' : innerLive ? 'затеняет' : '', innerLive ? 'const' : innerFreed ? 'freed' : 'empty', 'sc-retries-in');
-  inner += '</g>';
-  out += g(...pInner, inner, k);
-  // Wire when inner block mutates outer timeout
-  if (op === 'scMut') {
-    const toW = (orig, lx, ly, lz) => { const [u, v] = pos(lx, ly, lz); return [orig[0] + u * k, orig[1] + v * k]; };
-    const s0 = toW(pInner, -56, -2, 38), e0 = toW(pOuter, 58, -58, 38);
-    const dx = (e0[0] - s0[0]) * .35;
-    out += wire(`M${s0[0]} ${s0[1]}C${s0[0] + dx} ${s0[1] - 58 * k},${e0[0] - dx} ${e0[1] - 58 * k},${e0[0]} ${e0[1]}`);
-    out += g(...s0, '<circle r="6.5" fill="#ab6844"/><circle r="3.5" fill="#ffdaaa" stroke="none"/>') + g(...e0, '<circle r="6.5" fill="#ab6844"/><circle r="3.5" fill="#ffdaaa" stroke="none"/>');
-  }
-  if (hasOut) {
-    const panel = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
-      '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
-      txt(-3, -90, 'ВЫВОД', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') +
-      txt(-3, -58, '45, 3', 24, '', 'style="fill:#ffdaa9;font-family:monospace"');
-    out += g(...pTerm, '<g class="screen">' + panel + '</g>', tk);
-  }
+  // ONE unified stack frame for main — nested block { ... } sits visibly INSIDE it!
+  out += g(...pMain, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="54" rx="220" ry="96"/>', k);
+  const sideStatus = innerLive ? 'внутри блока { ... }' : innerFreed ? 'после закрытия }' : 'снаружи блока';
+  let mainF = base(138, 154, 'Стек функции main') + g(...pos(140, 0, -18), txt(0, 0, sideStatus, fitSize(sideStatus, 260, 17, .55), side));
+  // Far/back slot: outer timeout (mut, lives for all of main)
+  const tSide = op === 'scMut' ? 'mut · +15' : 'mut';
+  mainF += stackSlot(-108, -128, 180, 74, timeoutVal, 'timeout: i32', tSide, 'mut', 'sc-timeout');
+  // Middle slot: outer retries (immutable, shadowed while inside { ... })
+  mainF += stackSlot(-108, -40, 180, 74, '3', 'retries: i32', innerLive ? 'в тени' : 'видна', innerLive ? 'shadow' : 'const', 'sc-retries-out');
+  // Front/nested tray INSIDE main: inner block { ... } with its own local retries = 10
+  const trayCol = innerLive ? ['#d9c2ae', '#b89f8b', '#cbb29d'] : ['#6e6760', '#4f4944', '#5e5852'];
+  mainF += `<g class="sc-tray"${innerLive ? '' : ' opacity=".7"'}>`;
+  mainF += box(-114, 48, 0, 210, 92, 6, ink) + box(-110, 52, 6, 202, 84, 5, trayCol);
+  const [bfx, bfy] = pos(-9, 134, 8);
+  mainF += g(bfx, bfy, txt(0, 0, innerLive ? 'блок { ... } · открыт' : innerFreed ? 'блок { ... } · закрыт' : 'блок { ... }', fitSize(innerLive ? 'блок { ... } · открыт' : innerFreed ? 'блок { ... } · закрыт' : 'блок { ... }', 180, 12, .56), front, 'dominant-baseline="central" style="fill:#261f1a"'));
+  mainF += stackSlot(-100, 58, 168, 70, (innerLive || innerFreed) ? '10' : '', (innerLive || innerFreed) ? 'retries: i32' : '', innerFreed ? 'удалена' : innerLive ? 'затеняет' : '', innerLive ? 'const' : innerFreed ? 'freed' : 'empty', 'sc-retries-in');
+  mainF += '</g>';
+  out += g(...pMain, mainF, k);
+  // Status / Output monitor on the right
+  const tTitle = innerLive ? 'ВНУТРИ { ... }' : innerFreed ? (op === 'scPrint' ? 'ВЫВОД' : 'СНАРУЖИ') : 'ВИДНО СЕЙЧАС';
+  const tLines = op === 'scOuter' ? [['timeout = 30', '#b8d3c4'], ['retries = 3', '#ffdaa9']]
+    : op === 'scInner' ? [['timeout = 30', '#b8d3c4'], ['retries = 10', '#ffdaa9']]
+    : op === 'scMut' ? [['timeout = 45', '#b8d3c4'], ['retries = 10', '#ffdaa9']]
+    : op === 'scExit' ? [['timeout = 45', '#b8d3c4'], ['retries = 3', '#ffdaa9']]
+    : [['45, 3', '#ffdaa9']];
+  const panel = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
+    '<rect x="-92" y="-116" width="188" height="103" rx="8" fill="#938679"/><rect x="-97" y="-121" width="188" height="103" rx="8" fill="#eadaca"/><rect x="-88" y="-112" width="170" height="83" rx="4" fill="#263832"/>' +
+    txt(-3, -90, tTitle, 13, '', 'style="fill:#b8d3c4;letter-spacing:1.4px"') +
+    tLines.map(([t, c], i) => txt(-3, tLines.length === 1 ? -58 : -60 + i * 26, t, fitSize(t, 152, tLines.length === 1 ? 26 : 20, .6), '', `style="fill:${c};font-family:monospace"`)).join('');
+  out += g(...pTerm, '<g class="screen">' + panel + '</g>', tk);
   svg.innerHTML = out + '</g>';
   if (animate && !reduced.matches) {
     const pulse = el => el && el.animate([{ transform: 'translateY(-16px)', opacity: .25 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
     if (op === 'scInner') pulse(svg.querySelector('.sc-retries-in'));
     if (op === 'scMut') pulse(svg.querySelector('.sc-timeout'));
-    if (op === 'scPrint') pulse(svg.querySelector('.screen'));
+    if (op === 'scExit') pulse(svg.querySelector('.sc-retries-out'));
+    pulse(svg.querySelector('.screen'));
   }
 }
 function drawFunctions(animate) {
@@ -548,7 +550,7 @@ function drawFunctions(animate) {
   let mainF = base(102, 146, 'Кадр стека main') + g(...pos(104, 0, -18), txt(0, 0, hasSum ? '12 Б' : '8 Б', 16, side));
   mainF += stackSlot(-74, -128, 148, 72, '12', 'a · i32', '', 'const', 'fn-a');
   mainF += stackSlot(-74, -42, 148, 72, '8', 'b · i32', '', 'const', 'fn-b');
-  mainF += stackSlot(-74, 44, 148, 72, hasSum ? '20' : '', hasSum ? 'sum · i32' : '', hasSum ? 'результат' : '', hasSum ? 'mut' : 'empty', 'fn-sum');
+  mainF += stackSlot(-74, 44, 148, 72, hasSum ? '20' : '', hasSum ? 'sum · i32' : '', hasSum ? 'результат' : '', hasSum ? 'const' : 'empty', 'fn-sum');
   out += g(...pMain, mainF, k);
   // add frame
   const addDim = !addActive ? ' opacity=".5"' : '';
@@ -570,7 +572,9 @@ function drawFunctions(animate) {
     out += link(toW(pMain, 74, -6, 26), toW(pAdd, -70, 46, 26), -40);
   }
   if (op === 'fnRet') {
-    out += link(toW(pAdd, -56, 46, 38), toW(pMain, 56, 80, 38), -48);
+    const rFrom = toW(pAdd, -98, 0, 12), rTo = toW(pMain, 56, 80, 38);
+    out += link(rFrom, rTo, -58);
+    out += g((rFrom[0] + rTo[0]) / 2, (rFrom[1] + rTo[1]) / 2 - 44, txt(0, 0, 'x + y = 20', 14, '', 'style="fill:#ffdaa9;font-family:Consolas,monospace"'));
   }
   if (op === 'fnPrint') {
     const panel = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
