@@ -29,7 +29,9 @@ footer{padding-top:15px;border-top:1px solid #383531}
 dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
 @media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#scene{height:clamp(300px,50vh,640px)}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
 html,body{overflow-x:hidden}
 main,header,header>div,section#detail>div,footer{min-width:0}
 h1,h2,p{overflow-wrap:break-word}
@@ -294,7 +296,7 @@ function drawVars(animate) {
   const used = all.slice(0, 3);
   const [w, h, board, k, term, tk] = small
     ? [640, 740, [320, 275], .96, [320, 610], .78]
-    : [860, 395, [285, 200], 1.18, [695, 240], 1.15];
+    : [770, 340, [235, 162], 1.16, [640, 195], 1.18];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
@@ -341,7 +343,7 @@ function drawShadow(animate) {
   }
   const [w, h, pScope, pStack, k, term, tk] = small
     ? [640, 780, [195, 195], [440, 445], .72, [175, 625], .70]
-    : [915, 435, [195, 175], [645, 200], .96, [325, 375], .88];
+    : [845, 365, [188, 152], [608, 178], .96, [355, 318], .84];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', headOf(step) + '. ' + step.text);
