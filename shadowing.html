@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust / InfoShag</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#scene{height:clamp(300px,50vh,640px)}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+</style>
+<main>
+<header><div><h1 id="title"></h1></div>
+<button id="codeBtn" aria-label="Открыть код Rust"><svg viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg><span>Код Rust</span></button></header>
+<figure><svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
+<section id="detail" aria-live="polite"><div><small id="number"></small><div id="statement"></div></div><div id="copy"><h2 id="heading"></h2><p id="note"></p><div id="choices"></div><p id="feedback"></p></div></section>
+<footer>
+<div class="tools"><button id="restart" title="Сначала" aria-label="Сначала"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button id="play" aria-label="Автопоказ"></button></div>
+<div id="steps"></div>
+<nav><button id="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="optional">Назад</span></button><button id="forward">Далее</button></nav>
+</footer></main>
+<dialog id="code"><div class="row"><h2>Программа на Rust</h2><button id="close" aria-label="Закрыть">✕</button></div><pre id="source"></pre><p>Стрелка на схеме обозначает владение. Расположение объектов условное.</p></dialog>
+<script>
+const LESSON = {"version":1,"id":"shadowing","title":"let mut против затенения","code":["fn main() {","    let mut tries = 1;","    tries = 2;","    let port = \"8080\";","    let port = 8080;","    println!(\"{tries}, {port}\");","}"],"steps":[{"id":"mut-init","line":2,"op":"sMutInit","to":"tries","value":"1","text":"С let mut создаётся один чип tries типа i32. Значение в нём можно менять."},{"id":"mut-update","line":3,"op":"sMutUpdate","to":"tries","value":"2","text":"Перезаписали значение в том же самом чипе. Новый чип не создавался, тип остался прежним."},{"id":"shadow-str","line":4,"op":"sBind","to":"port","value":"\"8080\"","vtype":"&str","text":"Объявили неизменяемую переменную port — сейчас это строка \"8080\"."},{"id":"shadow-num","line":5,"op":"sShadow","to":"port","value":"8080","vtype":"i32","text":"Повторный let создал новый чип port типа i32. Старый чип со строкой ушёл в тень — и имя снова неизменяемое."},{"id":"show","line":6,"op":"sPrint","output":["2, 8080"],"text":"На экране обновлённый tries (2) и новый port (число 8080)."}]};
+const $ = id => document.getElementById(id);
+
+// ---------- Модель: состояние шага восстанавливается из JSON ----------
+function stateAt(lesson, n) {
+  const st = { code: [...lesson.code], compiler: null, binary: false, ran: false, errLine: 0, vars: {}, order: [], bufs: {}, out: [], nextBuf: 1, ended: false };
+  const declare = name => { if (!st.order.includes(name)) st.order.push(name); };
+  for (let i = 0; i <= n; i++) {
+    const s = lesson.steps[i];
+    switch (s.op) {
+      case 'newString': {
+        declare(s.to);
+        const id = 'b' + st.nextBuf++;
+        st.bufs[id] = { value: s.value };
+        st.vars[s.to] = { buf: id, status: 'owner' };
+        break;
+      }
+      case 'move':
+        declare(s.to);
+        st.vars[s.to] = { buf: st.vars[s.from].buf, status: 'owner' };
+        st.vars[s.from] = { buf: null, status: 'moved' };
+        break;
+      case 'clone': {
+        declare(s.to);
+        const id = 'b' + st.nextBuf++;
+        st.bufs[id] = { value: st.bufs[st.vars[s.from].buf].value };
+        st.vars[s.to] = { buf: id, status: 'owner' };
+        break;
+      }
+      case 'append':
+        st.bufs[st.vars[s.to].buf].value += s.value;
+        break;
+      case 'let':
+        declare(s.to);
+        st.vars[s.to] = { value: s.value, mutable: !!s.mutable, status: 'owner' };
+        break;
+      case 'assign':
+        if (!st.vars[s.to].mutable) throw new Error(`Шаг ${s.id}: переменная ${s.to} неизменяемая`);
+        st.vars[s.to].value = s.value;
+        break;
+      case 'print': {
+        const v = st.vars[s.from];
+        st.out.push(v.buf ? st.bufs[v.buf].value : String(v.value));
+        break;
+      }
+      case 'edit': st.code[s.line - 1] = s.value; st.compiler = null; st.binary = false; st.ran = false; break;
+      case 'compile': st.compiler = s.ok ? 'ok' : 'err'; st.binary = !!s.ok; st.errLine = s.ok ? 0 : s.errLine; break;
+      case 'run': st.ran = true; st.out = [...s.output]; break;
+      case 'endScope':
+        st.ended = true;
+        for (const v of Object.values(st.vars)) v.status = v.status === 'owner' ? 'freed' : v.status;
+        st.bufs = {};
+        break;
+    }
+  }
+  return st;
+}
+const VMODE = LESSON.steps.some(x => x.op === 'let');
+const SMODE = LESSON.steps.some(x => x.op === 'sMutInit');
+const HEAD = { let: 'Объявляется переменная', assign: 'Значение меняется', newString: 'Создаётся строка', move: 'Владение передаётся', print: 'Вывод на экран', endScope: 'Конец области видимости', clone: 'Создаётся копия', append: 'Строка изменяется', sMutInit: 'Создаётся изменяемая переменная', sMutUpdate: 'Меняется значение внутри чипа', sBind: 'Создаётся неизменяемая переменная', sShadow: 'Затенение: новый чип с тем же именем', sPrint: 'Вывод на экран' };
+
+// ---------- Графические компоненты (геометрия из reference/rust-ownership.html) ----------
+const A = .90, B = .49, pos = (x, y, z = 0) => [(x - y) * A, (x + y) * B - z];
+const g = (x, y, s, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const poly = (v, c, w = 1.2) => `<polygon points="${v.join(' ')}" fill="${c}" stroke-width="${w}"/>`;
+const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" ${extra}/>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txt = (x, y, str, size = 18, t = '', style = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="bold" transform="${t || 'translate(0 0)'}" ${style}>${esc(str)}</text>`;
+const fitSize = (text, maxW, baseSize, factor = .58) => Math.min(baseSize, maxW / Math.max(Array.from(String(text)).length * factor, 1));
+const faceTop = 'matrix(.9 -.49 .9 .49 0 0)', front = 'matrix(.9 .49 0 1 0 0)', side = 'matrix(.9 -.49 0 1 0 0)';
+const cream = ['#f0e2d4', '#d4c0af', '#e3d3c7'], ivory = ['#fff5e8', '#e5d6c6', '#f3e5d5'], copper = ['#f9b083', '#c87950', '#e68c5c'], metal = ['#aaa39a', '#756f6b', '#8b837b'], mint = ['#a7c7b5', '#638578', '#7a9e8e'], ink = ['#534f4b', '#353330', '#403c38'];
+function box(x, y, z, w, d, h, col, lw = 1.2) {
+  const a = pos(x, y, z + h), b = pos(x + w, y, z + h), c = pos(x + w, y + d, z + h), e = pos(x, y + d, z + h), down = p => [p[0], p[1] + h];
+  return poly([e, c, down(c), down(e)], col[1], lw) + poly([c, b, down(b), down(c)], col[2], lw) + poly([a, b, c, e], col[0], lw);
+}
+function base(n, m, label) {
+  let p = box(-n, -m, -32, 2 * n, 2 * m, 27, metal) + box(-n - 2, -m - 2, -25, 2 * n + 4, 2 * m + 4, 25, cream);
+  p += g(...pos(n === 106 ? 13 : 0, m + 2, -19), txt(0, 0, label, fitSize(label, 2 * n - 24, 18, .55), front));
+  for (let x of [-n + 11, n - 11]) for (let y of [-m + 11, m - 11]) {
+    let [u, v] = pos(x, y); p += `<ellipse cx="${u}" cy="${v}" rx="4" ry="2.3" fill="#b9ac9f" stroke="#958779"/>` + path(`M${u - 2} ${v + 1}l4 -2`, '#73675d', .9);
+  }
+  return p;
+}
+// Блок переменной: name, status = owner | moved | none | freed
+function chip(name, status, shown = name, label0 = null, baseLabel = null) {
+  const active = status === 'owner', was = status === 'moved';
+  const label = label0 || { owner: 'Владелец', moved: 'Перемещено', none: 'Без значения', freed: 'Вне области' }[status];
+  let s = base(95, 95, baseLabel || 'Стек  /  ' + name);
+  s += g(...pos(97, 0, -18), txt(0, 0, label, fitSize(label, 168, 17, .55), side));
+  for (let i = -54; i <= 54; i += 12) s += box(i, -83, 1, 6, 166, 5, metal, .9) + box(-83, i, 1, 166, 6, 5, metal, .9);
+  s += box(-69, -69, 5, 138, 138, 12, ink) + box(-69, -69, 17, 138, 138, 6, active ? copper : metal);
+  const size = Math.min(55, 125 / Math.max(String(shown).length, 1));
+  if (active) {
+    s += '<g class="cap">' + box(-60, -60, 23, 120, 120, 18, copper) + box(-55, -55, 41, 110, 110, 7, ivory) + txt(0, 0, shown, size, 'matrix(.9 -.49 .9 .49 0 -48)', 'dominant-baseline="central"') + '</g>';
+  } else {
+    s += box(-58, -58, 23, 116, 116, 5, metal) + txt(0, 0, shown, size * .96, 'matrix(.9 -.49 .9 .49 0 -28)', 'dominant-baseline="central" opacity=".62"');
+    if (was) s += path('M-42 -6 L42 -52', '#753e27', 3);
+  }
+  s += g(...pos(-76, 0, 2), `<ellipse rx="8" ry="4.3" fill="${active ? '#ff8b38' : '#80766b'}"/>`);
+  return s;
+}
+function heap(value) {
+  const live = value != null, chars = live ? Array.from(value) : [];
+  let s = base(106, 122, 'Куча  /  String');
+  s += g(...pos(108, 0, -18), txt(0, 0, live ? chars.length + ' ' + plural(chars.length, 'байт', 'байта', 'байтов') : 'Свободно', 18, side));
+  s += box(-75, -108, 0, 23, 216, 10, ink) + box(-70, -103, 10, 13, 206, 11, ['#f6d68d', '#c69b58', '#e5bc66']);
+  for (let i = -98; i < 100; i += 7) s += box(-57, i, 10, 1, 2, 10, metal, .6);
+  s += box(-70, -109, 20, 10, 218, 76, mint);
+  for (let i = -99; i < 90; i += 41) {
+    s += box(-60, i, 34, 5, 32, 49, ink);
+    for (let k = 0; k < 5; k++) s += box(-59, i + 4 + k * 5, 27, 1, 1.5, 6, cream, .5);
+  }
+  s += box(-60, 105, 24, 1, 3, 7, ivory);
+  const n = Math.max(chars.length, 4), step = Math.min(48, 192 / n), k = step / 48;
+  for (let i = n - 1; i >= 0; i--) {
+    const y = (n - 1) * step / 2 - i * step;
+    s += box(-10, y - step / 2 + 1, 0, 77, step - 2, 8, ink);
+    if (live && i < chars.length) {
+      s += '<g class="byte">' + box(-8, y - step / 2 + 3, 8, 73, step - 6, 22, copper) + box(-6, y - step / 2 + 5, 30, 69, step - 10, 5, ivory);
+      const [x1, y1] = pos(28, y, 36);
+      s += g(x1, y1, txt(0, 10 * k, chars[i], 33 * Math.min(1, k * 1.15), faceTop)) + '</g>';
+    }
+  }
+  return s;
+}
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11) ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+function wire(d) {
+  return '<g class="wire">' + path(d, '#251d18', 12) + path(d, '#a05a38', 9) + path(d, '#ea9863', 6) + path(d, '#ffd7a0', 1.8) + path(d, '#fff6d8', 5, 'class="signal"') + '</g>';
+}
+
+// ---------- Сцена ----------
+const phone = matchMedia('(max-width:760px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let index = 0, timer = null, prevKey = '';
+const PMODE = LESSON.steps.some(x => x.op === 'compile');
+HEAD.source = 'Файл с кодом'; HEAD.edit = 'Исправляем код'; HEAD.run = 'Запуск программы';
+function headOf(s) { return s.op === 'compile' ? (s.ok ? 'Компиляция прошла' : 'Компиляция остановилась') : HEAD[s.op]; }
+const red = ['#f4958b', '#b0453d', '#d96a60'];
+function screenXml(inner) {
+  return '<rect x="-130" y="-130" width="262" height="124" rx="8" fill="#938679"/><rect x="-135" y="-135" width="262" height="124" rx="8" fill="#eadaca"/><rect x="-126" y="-126" width="244" height="106" rx="4" fill="#263832"/>' + inner;
+}
+const mono = (x, y, s, size, fill, anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="bold" style="fill:${fill};font-family:Consolas,monospace">${esc(s)}</text>`;
+function drawPipe(animate) {
+  const st = stateAt(LESSON, index), step = LESSON.steps[index], small = phone.matches;
+  const [w, h, A_, B_, C_, T_, k, tk] = small ? [640, 780, [170, 150], [470, 330], [170, 500], [470, 650], .66, .62] : [1090, 560, [200, 190], [545, 330], [890, 190], [885, 450], .86, .82];
+  const svg = $('scene');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
+  let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
+  const showTerm = st.compiler || st.ran;
+  for (const pt of showTerm ? [A_, B_, C_, T_] : [A_, B_, C_]) out += g(...pt, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
+  // Редактор: монитор с кодом
+  const errActive = st.compiler === 'err';
+  const rows = st.code.map((line, i) => {
+    const bad = errActive && i + 1 === st.errLine;
+    return (bad ? `<rect x="-124" y="${-124 + i * 25}" width="240" height="24" fill="#6b2b27"/>` : '') + mono(-118, -106 + i * 25, line.replace(/ /g, '\u00a0'), 16, bad ? '#ffb3a8' : '#f1dfc8');
+  }).join('');
+  const editor = base(95, 95, 'Редактор / main.rs') + box(-44, -32, 0, 88, 64, 12, metal) + box(-9, -16, 12, 18, 32, 26, ink) + g(0, 4, screenXml(rows));
+  out += g(...A_, '<g class="editor">' + editor + '</g>', k);
+  // Компилятор
+  const col = st.compiler === 'err' ? red : st.compiler === 'ok' ? mint : copper;
+  const topTxt = st.compiler === 'err' ? 'ERR' : st.compiler === 'ok' ? 'OK' : 'rustc';
+  const topSize = fitSize(topTxt, 72, 34, .58);
+  const cstat = st.compiler === 'err' ? 'Ошибка' : st.compiler === 'ok' ? 'Ошибок нет' : 'Ждёт файл';
+  let mach = base(95, 95, 'rustc / компилятор') + g(...pos(97, 0, -18), txt(0, 0, cstat, fitSize(cstat, 168, 17, .55), side));
+  for (let i = -54; i <= 54; i += 12) mach += box(i, -83, 1, 6, 166, 5, metal, .9) + box(-83, i, 1, 166, 6, 5, metal, .9);
+  mach += box(-69, -69, 5, 138, 138, 12, ink) + '<g class="cap">' + box(-62, -62, 17, 124, 124, 30, ink) + box(-54, -54, 47, 108, 108, 14, col) + box(-44, -44, 61, 88, 88, 6, ivory) + txt(0, 0, topTxt, topSize, 'matrix(.9 -.49 .9 .49 0 -67)', 'dominant-baseline="central"') + '</g>';
+  mach += g(...pos(-76, 0, 2), `<ellipse rx="8" ry="4.3" fill="${st.compiler === 'err' ? '#ff4a3d' : st.compiler === 'ok' ? '#4de09a' : '#80766b'}"/>`);
+  out += g(...B_, '<g class="machine">' + mach + '</g>', k);
+  // Готовая программа
+  out += g(...C_, '<g class="chip">' + chip('app', st.binary ? 'owner' : 'none', st.binary ? '.exe' : '', st.binary ? (st.ran ? 'Запущена' : 'Готова к запуску') : 'Не создана', 'Готовая программа') + '</g>', k);
+  // Терминал
+  if (showTerm) {
+    let lines;
+    if (st.ran) lines = st.out.map(t => [t, '#ffdaa9']);
+    else if (errActive) lines = [['error[' + (step.code || LESSON.steps.find(x => x.op === 'compile' && !x.ok).code) + ']', '#ffb3a8'], [(LESSON.steps.find(x => x.op === 'compile' && !x.ok).message), '#f1dfc8']];
+    else lines = [['Ошибок нет', '#b8d3c4'], ['Файл собран', '#f1dfc8']];
+    const term = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
+      '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
+      txt(-3, -94, st.ran ? 'ВЫВОД' : 'ТЕРМИНАЛ', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') +
+      lines.slice(-3).map(([t, c], i) => txt(-3, -68 + i * 24, t, Math.min(20, 146 / (Array.from(t).length * .6)), '', `style="fill:${c};font-family:monospace"`)).join('');
+    out += g(...T_, '<g class="screen">' + term + '</g>', tk);
+  }
+  // Соединительные линии
+  const edge = (p, q) => {
+    const sx = q[0] > p[0] ? 1 : -1, up = q[1] < p[1];
+    const s0 = [p[0] + sx * 86 * k, p[1] + (up ? -33 : 20) * k];
+    const e0 = up ? [q[0] - sx * 76 * k, q[1] - 32 * k] : [q[0] - sx * 86 * k, q[1] - 33 * k];
+    const dx = (e0[0] - s0[0]) * .35;
+    let r = wire(`M${s0[0]} ${s0[1]}C${s0[0] + dx} ${s0[1] - 60 * k},${e0[0] - dx} ${e0[1] - 60 * k},${e0[0]} ${e0[1]}`);
+    for (const pt of [s0, e0]) r += g(...pt, '<circle r="7" fill="#ab6844"/><circle r="4" fill="#ffdaaa" stroke="none"/>');
+    return r;
+  };
+  if (st.compiler) out += edge(A_, B_);
+  if (st.binary) out += edge(B_, C_);
+  svg.innerHTML = out + '</g>';
+  if (animate && !reduced.matches) {
+    const pulse = el => el && el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    svg.querySelectorAll('.wire path:not(.signal)').forEach(p => { const len = p.getTotalLength(); p.animate([{ strokeDasharray: len + ' ' + len, strokeDashoffset: len }, { strokeDasharray: len + ' ' + len, strokeDashoffset: 0 }], { duration: 540, easing: 'ease-out' }); });
+    if (step.op === 'compile') pulse(svg.querySelector('.machine .cap'));
+    if (step.op === 'compile' && step.ok) pulse(svg.querySelector('.chip .cap'));
+    if (step.op === 'compile' || step.op === 'run') pulse(svg.querySelector('.screen'));
+    if (step.op === 'source' || step.op === 'edit') pulse(svg.querySelector('.editor'));
+  }
+}
+function drawVars(animate) {
+  const st = stateAt(LESSON, index), step = LESSON.steps[index], small = phone.matches;
+  const all = []; for (const s of LESSON.steps) if (s.op === 'let' && !all.includes(s.to)) all.push(s.to);
+  const [w, h, slots, k, term, tk] = small ? [640, 760, [[160, 150], [470, 150], [315, 400]], .72, [315, 610], .62] : [1090, 505, [[190, 160], [470, 300], [750, 160]], .9, [930, 390], .85];
+  const svg = $('scene');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
+  let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
+  const used = all.slice(0, 3);
+  for (const i of used.map((_, i) => i)) out += g(...slots[i], '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
+  [...used.keys()].sort((p, q) => slots[p][1] - slots[q][1]).forEach(i => {
+    const name = used[i], v = st.vars[name];
+    const lab = !v ? 'Не объявлена' : v.status === 'freed' ? 'Вне области' : v.mutable ? 'mut · изменяемая' : 'без mut · постоянная';
+    out += g(...slots[i], `<g class="chip" data-name="${name}">` + chip(name, v ? v.status : 'none', v && v.status === 'owner' ? v.value : '', lab) + '</g>', k);
+  });
+  if (st.out.length && !st.ended) {
+    const lines = st.out.slice(-3);
+    const terminal = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
+      '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
+      txt(-3, -94, 'ВЫВОД', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') + lines.map((l, i) => txt(-3, -70 + i * 22, l, 20, '', 'style="fill:#ffdaa9;font-family:monospace"')).join('');
+    out += g(...term, '<g class="screen">' + terminal + '</g>', tk);
+  }
+  svg.innerHTML = out + '</g>';
+  if (animate && !reduced.matches) {
+    svg.querySelectorAll('.chip').forEach(c => {
+      const hit = (step.op === 'let' || step.op === 'assign') && c.dataset.name === step.to;
+      const cap = c.querySelector('.cap');
+      if (hit && cap) cap.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    });
+    if (step.op === 'print') svg.querySelectorAll('.screen').forEach(el => el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' }));
+  }
+}
+function drawShadow(animate) {
+  const step = LESSON.steps[index], small = phone.matches;
+  const st = { tries: null, triesVal: '1', port: null, shadowed: false, out: [] };
+  for (let i = 0; i <= index; i++) {
+    const s = LESSON.steps[i];
+    if (s.op === 'sMutInit') { st.tries = 'init'; st.triesVal = s.value; }
+    else if (s.op === 'sMutUpdate') { st.tries = 'upd'; st.triesVal = s.value; }
+    else if (s.op === 'sBind') { st.port = 'str'; }
+    else if (s.op === 'sShadow') { st.port = 'num'; st.shadowed = true; }
+    else if (s.op === 'sPrint') { st.out = [...s.output]; }
+  }
+  const [w, h, pTries, pOld, pNew, pSingle, k, kOld, term, tk] = small
+    ? [640, 740, [180, 220], [450, 175], [455, 385], [455, 220], .72, .60, [320, 600], .68]
+    : [1090, 505, [255, 255], [645, 165], [735, 305], [715, 255], .88, .72, [495, 405], .72];
+  const svg = $('scene');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('aria-label', headOf(step) + '. ' + step.text);
+  let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
+  // Left chip: let mut tries
+  out += g(...pTries, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
+  out += g(...pTries, `<g class="tries">` + chip('tries', st.tries ? 'owner' : 'none', st.tries ? st.triesVal : '', st.tries ? 'mut · i32' : 'Не объявлена', 'Стек / tries') + '</g>', k);
+  // Right chip(s): let port (shadowing)
+  if (!st.shadowed) {
+    out += g(...pSingle, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
+    out += g(...pSingle, `<g class="port-str">` + chip('port', st.port === 'str' ? 'owner' : 'none', st.port === 'str' ? '"8080"' : '', st.port === 'str' ? 'без mut · &str' : 'Не объявлена', 'Стек / port') + '</g>', k);
+  } else {
+    // Old shadowed chip behind
+    out += g(...pOld, '<ellipse filter="url(#shadow)" fill="black" opacity=".4" cy="48" rx="140" ry="60"/>', kOld);
+    out += g(...pOld, `<g class="port-old" opacity=".68">` + chip('port', 'freed', '"8080"', 'затенено · &str', 'port (старый)') + '</g>', kOld);
+    // New active chip in front
+    out += g(...pNew, '<ellipse filter="url(#shadow)" fill="black" opacity=".56" cy="48" rx="150" ry="66"/>', k);
+    out += g(...pNew, `<g class="port-new">` + chip('port', 'owner', '8080', 'без mut · i32', 'port (новый)') + '</g>', k);
+  }
+  // Terminal
+  if (st.out.length) {
+    const terminal = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
+      '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
+      txt(-3, -90, 'ВЫВОД', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') +
+      st.out.map((l, i) => txt(-3, -58 + i * 24, l, fitSize(l, 138, 22, .6), '', 'style="fill:#ffdaa9;font-family:monospace"')).join('');
+    out += g(...term, '<g class="screen">' + terminal + '</g>', tk);
+  }
+  svg.innerHTML = out + '</g>';
+  if (animate && !reduced.matches) {
+    const pulse = el => el && el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    if (step.op === 'sMutInit' || step.op === 'sMutUpdate') pulse(svg.querySelector('.tries .cap'));
+    if (step.op === 'sBind') pulse(svg.querySelector('.port-str .cap'));
+    if (step.op === 'sShadow') pulse(svg.querySelector('.port-new .cap'));
+    if (step.op === 'sPrint') pulse(svg.querySelector('.screen'));
+  }
+}
+function draw(animate) {
+  if (PMODE) return drawPipe(animate);
+  if (SMODE) return drawShadow(animate);
+  if (VMODE) return drawVars(animate);
+  const st = stateAt(LESSON, index), step = LESSON.steps[index], small = phone.matches;
+  const multi = LESSON.steps.some(x => x.op === 'clone');
+  let [w, h, a, b, c, k] = small ? [750, 591, [189, 166], [367, 445], [560, 179], .89] : [1090, 505, [230, 178], [530, 366], [832, 182], 1];
+  let heaps = [c], term = small ? [354, 101] : [518, 146], termK = small ? .64 : 1;
+  if (multi) {
+    if (small) { [w, h, a, b, k] = [640, 760, [135, 150], [135, 450], .68]; heaps = [[470, 160], [470, 460]]; term = [300, 305]; termK = .5; }
+    else { [w, h, a, b, k] = [1240, 620, [190, 150], [190, 430], .85]; heaps = [[900, 150], [900, 430]]; term = [530, 300]; termK = .8; }
+  }
+  const slots = [a, b], names = st.order.slice(0, 2);
+  const svg = $('scene');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
+  let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs>
+ <rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
+  for (const pt of multi ? [a, b, ...heaps] : [a, b, c]) out += g(...pt, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
+  const owners = Object.entries(st.vars).filter(([, v]) => v.status === 'owner');
+  const bufId = owners.length ? owners[0][1].buf : null;
+  for (let i = 0; i < 2; i++) {
+    const name = names[i] ?? ['s1', 's2'][i], v = st.vars[name];
+    out += g(...slots[i], chip(name, v ? v.status : 'none'), k);
+  }
+  const bufIds = Object.keys(st.bufs);
+  if (multi) heaps.forEach((hp, i) => { out += g(...hp, `<g class="heap h${i}">` + heap(bufIds[i] ? st.bufs[bufIds[i]].value : null) + '</g>', k); });
+  else out += g(...c, '<g class="heap h0">' + heap(bufId ? st.bufs[bufId].value : null) + '</g>', k);
+  if (st.out.length && !st.ended) {
+    const last = st.out[st.out.length - 1];
+    const terminal = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
+      '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
+      txt(-3, -86, 'ВЫВОД', 14, '', 'style="fill:#b8d3c4;letter-spacing:2px"') + txt(-3, -48, last, Math.min(34, 190 / Math.max(last.length, 3)), '', 'style="fill:#ffdaa9;font-family:monospace"');
+    out += g(...term, '<g class="screen">' + terminal + '</g>', termK);
+  }
+  // Линия владения: от блока-владельца к буферу
+  if (multi) {
+    for (const [nm, v] of owners) {
+      const i = Math.max(0, names.indexOf(nm)), hi = bufIds.indexOf(v.buf);
+      const s0 = [slots[i][0] + 86 * k, slots[i][1] - 33 * k], e0 = [heaps[hi][0] - 104 * k, heaps[hi][1] - 47 * k];
+      const dx = (e0[0] - s0[0]) * .35;
+      out += wire(`M${s0[0]} ${s0[1]}C${s0[0] + dx} ${s0[1] - 70 * k},${e0[0] - dx} ${e0[1] - 70 * k},${e0[0]} ${e0[1]}`);
+      for (const pt of [s0, e0]) out += g(...pt, '<circle r="7" fill="#ab6844"/><circle r="4" fill="#ffdaaa" stroke="none"/>');
+    }
+  } else if (owners.length) {
+    const slot = Math.max(0, names.indexOf(owners[0][0]));
+    const route = slot === 0 ? (small ? 'M268 139L363 87Q375 80 387 87L460 127' : 'M316 145L512 38Q531 28 550 38L728 135') : (small ? 'M367 357L367 249Q367 236 381 228L410 212' : 'M576 301L576 266Q576 252 588 246L650 212');
+    const ends = slot === 0 ? (small ? [[268, 139], [460, 127]] : [[316, 145], [728, 135]]) : (small ? [[367, 357], [410, 212]] : [[576, 301], [650, 212]]);
+    out += wire(route);
+    for (const pt of ends) out += g(...pt, '<circle r="7" fill="#ab6844"/><circle r="4" fill="#ffdaaa" stroke="none"/>');
+  }
+  svg.innerHTML = out + '</g>';
+  const key = owners.map(o => o[0]).join() + '|' + step.op;
+  if (animate && !reduced.matches) {
+    svg.querySelectorAll('.wire path:not(.signal)').forEach(p => { const len = p.getTotalLength(); p.animate([{ strokeDasharray: len + ' ' + len, strokeDashoffset: len }, { strokeDasharray: len + ' ' + len, strokeDashoffset: 0 }], { duration: 540, easing: 'ease-out' }); });
+    svg.querySelectorAll('.cap,.byte,.screen').forEach((el, i) => {
+      if (el.classList.contains('byte')) {
+        const hi = el.closest('.heap').classList.contains('h1') ? 1 : 0;
+        const hs = [...svg.querySelectorAll('.heap')][hi];
+        const mine = step.op === 'newString' || (step.op === 'clone' && hi === 1) || (step.op === 'append' && el === hs.querySelector('.byte') && bufIds.indexOf(st.vars[step.to].buf) === hi);
+        if (!mine) return;
+      }
+      if (el.classList.contains('cap') && !['newString', 'move', 'clone'].includes(step.op)) return;
+      if (el.classList.contains('screen') && step.op !== 'print') return;
+      el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, delay: i * 55, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    });
+  }
+}
+
+// ---------- Проигрыватель ----------
+const N = LESSON.steps.length;
+function stop() { clearInterval(timer); timer = null; $('play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg>Авто'; }
+function highlight(line) {
+  const box = $('statement'); box.replaceChildren();
+  for (const part of line.trim().split(/(\blet\b|\bmut\b|println!|"[^"]*")/)) {
+    if (!part) continue;
+    const el = document.createElement(part[0] === '"' ? 'b' : /^(let|mut|println!)$/.test(part) ? 'span' : 'i');
+    el.textContent = part; if (el.tagName === 'I') el.style.fontStyle = 'normal'; box.append(el);
+  }
+}
+function show(i, auto = false, animate = true) {
+  if (i < 0 || i >= N) return;
+  index = i;
+  const s = LESSON.steps[i], ask = s.op === 'ask';
+  if (!auto || ask || i === N - 1) stop();
+  draw(animate);
+  $('number').textContent = `RUST   /   ШАГ ${String(i + 1).padStart(2, '0')} ИЗ ${String(N).padStart(2, '0')}`;
+  const CODE = stateAt(LESSON, i).code; highlight(CODE[s.line - 1]);
+  $('heading').textContent = ask ? s.text : headOf(s);
+  $('note').textContent = ask ? 'Выбери ответ.' : s.text;
+  $('source').replaceChildren();
+  CODE.forEach((t, j) => { const l = document.createElement('span'); l.textContent = t; if (j === s.line - 1) l.className = 'on'; $('source').append(l); });
+  $('feedback').textContent = ''; $('choices').replaceChildren();
+  if (ask) s.answers.forEach((label, j) => {
+    const btn = document.createElement('button'); btn.textContent = label;
+    btn.onclick = () => { for (const t of $('choices').children) t.setAttribute('aria-pressed', String(t === btn)); $('feedback').textContent = j === s.correct ? 'Верно.' : s.hint; };
+    $('choices').append(btn);
+  });
+  $('back').disabled = !i;
+  $('forward').innerHTML = i === N - 1 ? 'Повторить' : 'Далее <svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
+  [...$('steps').children].forEach((b, j) => b.className = i === j ? 'now' : j < i ? 'past' : '');
+}
+document.title = LESSON.title + ' · Rust / InfoShag';
+$('title').textContent = LESSON.title;
+LESSON.steps.forEach((s, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = s.op === 'ask' ? s.text : headOf(s); b.onclick = () => show(i); $('steps').append(b); });
+$('back').onclick = () => show(index - 1); $('forward').onclick = () => show((index + 1) % N);
+$('restart').onclick = () => show(0);
+$('play').onclick = () => { if (timer) return stop(); if (index === N - 1) show(0); $('play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Пауза'; timer = setInterval(() => show(index + 1, true), 5200); };
+$('codeBtn').onclick = () => { stop(); $('code').showModal(); }; $('close').onclick = () => $('code').close();
+document.onkeydown = e => { if ($('code').open) return; if (e.target.tagName === 'BUTTON' && e.code === 'Space') return; if (e.key === 'ArrowRight') show(index + 1); if (e.key === 'ArrowLeft') show(index - 1); if (e.code === 'Space') { e.preventDefault(); $('play').click(); } };
+phone.onchange = () => draw(false);
+show(0);
+
+
+
+
+
+
+</script></html>
