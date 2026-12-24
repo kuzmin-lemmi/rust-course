@@ -268,7 +268,7 @@ function stackSlot(x, y, w, d, val, frontLab, sideLab, state = 'active', cls = '
   let s = box(x, y, 0, w, d, 7, ink);
   if (state === 'empty') {
     const [cx, cy] = pos(x + w / 2, y + d / 2, 8);
-    s += g(cx, cy, txt(0, 0, 'свободно', 15, faceTop, 'dominant-baseline="central" style="fill:#9b9187"'));
+    s += g(cx, cy, txt(0, 0, 'свободно', 17, faceTop, 'dominant-baseline="central" style="fill:#9b9187"'));
     return s;
   }
   const col = state === 'mut' ? mint : state === 'const' ? copper : metal;
@@ -276,15 +276,15 @@ function stackSlot(x, y, w, d, val, frontLab, sideLab, state = 'active', cls = '
   const dim = (state === 'shadow' || state === 'freed') ? ' opacity=".68"' : '';
   let b = box(x + 4, y + 4, 7, w - 8, d - 8, h, col) + box(x + 8, y + 8, 7 + h, w - 16, d - 16, 5, (state === 'shadow' || state === 'freed') ? cream : ivory);
   const [tx, ty] = pos(x + w / 2, y + d / 2, 12 + h);
-  const valSize = fitSize(val, d - 18, 32, .62);
+  const valSize = fitSize(val, d - 16, 34, .60);
   b += g(tx, ty, txt(0, 0, val, valSize, faceTop, 'dominant-baseline="central"' + dim));
   if (frontLab) {
     const [fx, fy] = pos(x + w / 2, y + d - 4, 7 + h * .5);
-    b += g(fx, fy, txt(0, 0, frontLab, fitSize(frontLab, w - 18, 14, .56), front, 'dominant-baseline="central" style="fill:#261f1a"'));
+    b += g(fx, fy, txt(0, 0, frontLab, fitSize(frontLab, w - 14, 17, .55), front, 'dominant-baseline="central" style="fill:#261f1a"'));
   }
   if (sideLab) {
     const [sx, sy] = pos(x + w - 4, y + d / 2, 7 + h * .5);
-    b += g(sx, sy, txt(0, 0, sideLab, fitSize(sideLab, d - 14, 13, .56), side, 'dominant-baseline="central" style="fill:#261f1a"'));
+    b += g(sx, sy, txt(0, 0, sideLab, fitSize(sideLab, d - 10, 16, .55), side, 'dominant-baseline="central" style="fill:#261f1a"'));
   }
   return `<g class="${cls}"${dim}>` + s + b + '</g>';
 }
@@ -293,8 +293,8 @@ function drawVars(animate) {
   const all = []; for (const s of LESSON.steps) if (s.op === 'let' && !all.includes(s.to)) all.push(s.to);
   const used = all.slice(0, 3);
   const [w, h, board, k, term, tk] = small
-    ? [640, 740, [320, 275], .92, [320, 610], .74]
-    : [1090, 505, [375, 255], 1.02, [825, 315], .96];
+    ? [640, 740, [320, 275], .96, [320, 610], .78]
+    : [860, 395, [285, 200], 1.18, [695, 240], 1.15];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
@@ -340,8 +340,8 @@ function drawShadow(animate) {
     else if (s.op === 'sPrint') { st.out = [...s.output]; }
   }
   const [w, h, pScope, pStack, k, term, tk] = small
-    ? [640, 780, [195, 195], [440, 445], .68, [175, 625], .66]
-    : [1090, 520, [235, 235], [755, 245], .85, [475, 435], .74];
+    ? [640, 780, [195, 195], [440, 445], .72, [175, 625], .70]
+    : [915, 435, [195, 175], [645, 200], .96, [325, 375], .88];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', headOf(step) + '. ' + step.text);
