@@ -574,7 +574,8 @@ function drawFunctions(animate) {
   if (op === 'fnRet') {
     const rFrom = toW(pAdd, -98, 0, 12), rTo = toW(pMain, 56, 80, 38);
     out += link(rFrom, rTo, -58);
-    out += g((rFrom[0] + rTo[0]) / 2, (rFrom[1] + rTo[1]) / 2 - 44, txt(0, 0, 'x + y = 20', 14, '', 'style="fill:#ffdaa9;font-family:Consolas,monospace"'));
+    const bx = (rFrom[0] + rTo[0]) / 2 + 88, by = Math.min(rFrom[1], rTo[1]) - 44;
+    out += g(bx, by, '<rect x="-52" y="-15" width="104" height="30" rx="8" fill="#263832" stroke="#f6ae7f" stroke-width="1.5"/>' + txt(0, 0, 'x + y = 20', 14, '', 'dominant-baseline="central" style="fill:#ffdaa9;font-family:Consolas,monospace"'));
   }
   if (op === 'fnPrint') {
     const panel = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
