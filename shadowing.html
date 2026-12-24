@@ -59,7 +59,7 @@ h1,h2,p{overflow-wrap:break-word}
 </footer></main>
 <dialog id="code"><div class="row"><h2>Программа на Rust</h2><button id="close" aria-label="Закрыть">✕</button></div><pre id="source"></pre><p>Стрелка на схеме обозначает владение. Расположение объектов условное.</p></dialog>
 <script>
-const LESSON = {"version":1,"id":"shadowing","title":"let mut против затенения","code":["fn main() {","    let mut tries = 1;","    tries = 2;","    let port = \"8080\";","    let port = 8080;","    println!(\"{tries}, {port}\");","}"],"steps":[{"id":"mut-init","line":2,"op":"sMutInit","to":"tries","value":"1","text":"С let mut создаётся один чип tries типа i32. Значение в нём можно менять."},{"id":"mut-update","line":3,"op":"sMutUpdate","to":"tries","value":"2","text":"Перезаписали значение в том же самом чипе. Новый чип не создавался, тип остался прежним."},{"id":"shadow-str","line":4,"op":"sBind","to":"port","value":"\"8080\"","vtype":"&str","text":"Объявили неизменяемую переменную port — сейчас это строка \"8080\"."},{"id":"shadow-num","line":5,"op":"sShadow","to":"port","value":"8080","vtype":"i32","text":"Повторный let создал новый чип port типа i32. Старый чип со строкой ушёл в тень — и имя снова неизменяемое."},{"id":"show","line":6,"op":"sPrint","output":["2, 8080"],"text":"На экране обновлённый tries (2) и новый port (число 8080)."}]};
+const LESSON = {"version":1,"id":"shadowing","title":"let mut против затенения в стеке","code":["fn main() {","    let mut tries = 1;","    tries = 2;","    let port = \"8080\";","    let port = 8080;","    println!(\"{tries}, {port}\");","}"],"steps":[{"id":"mut-init","line":2,"op":"sMutInit","to":"tries","value":"1","text":"В стеке main выделяется ячейка tries (i32, 4 байта) со значением 1. Имя tries привязано к этой ячейке, а mut разрешает менять её байты."},{"id":"mut-update","line":3,"op":"sMutUpdate","to":"tries","value":"2","text":"При tries = 2 новая ячейка не создаётся: число 2 перезаписывается прямо в те же 4 байта. Тип i32 остаётся прежним."},{"id":"shadow-str","line":4,"op":"sBind","to":"port","value":"\"8080\"","vtype":"&str","text":"В стеке выделяется ячейка под port типа &str (указатель + длина, 16 байт). Имя port указывает на неё, перезапись запрещена."},{"id":"shadow-num","line":5,"op":"sShadow","to":"port","value":"8080","vtype":"i32","text":"Повторный let создаёт новую привязку port к другой ячейке — уже типа i32 (4 байта). Старая ячейка &str больше недоступна по имени port."},{"id":"show","line":6,"op":"sPrint","output":["2, 8080"],"text":"Программа читает текущие привязки: tries даёт 2 из первой ячейки, а port — число 8080 из новой."}]};
 const $ = id => document.getElementById(id);
 
 // ---------- Модель: состояние шага восстанавливается из JSON ----------
@@ -118,7 +118,7 @@ function stateAt(lesson, n) {
 }
 const VMODE = LESSON.steps.some(x => x.op === 'let');
 const SMODE = LESSON.steps.some(x => x.op === 'sMutInit');
-const HEAD = { let: 'Объявляется переменная', assign: 'Значение меняется', newString: 'Создаётся строка', move: 'Владение передаётся', print: 'Вывод на экран', endScope: 'Конец области видимости', clone: 'Создаётся копия', append: 'Строка изменяется', sMutInit: 'Создаётся изменяемая переменная', sMutUpdate: 'Меняется значение внутри чипа', sBind: 'Создаётся неизменяемая переменная', sShadow: 'Затенение: новый чип с тем же именем', sPrint: 'Вывод на экран' };
+const HEAD = { let: 'Выделяется ячейка в стеке', assign: 'Перезапись в той же ячейке', newString: 'Создаётся строка', move: 'Владение передаётся', print: 'Вывод на экран', endScope: 'Кадр стека освобождается', clone: 'Создаётся копия', append: 'Строка изменяется', sMutInit: 'Выделяется изменяемая ячейка', sMutUpdate: 'Перезапись в той же ячейке', sBind: 'Создаётся неизменяемая привязка', sShadow: 'Затенение: имя переносится на новую ячейку', sPrint: 'Вывод на экран' };
 
 // ---------- Графические компоненты (геометрия из reference/rust-ownership.html) ----------
 const A = .90, B = .49, pos = (x, y, z = 0) => [(x - y) * A, (x + y) * B - z];
@@ -263,36 +263,69 @@ function drawPipe(animate) {
     if (step.op === 'source' || step.op === 'edit') pulse(svg.querySelector('.editor'));
   }
 }
+function stackSlot(x, y, w, d, val, frontLab, sideLab, state = 'active', cls = '') {
+  // state: 'empty' | 'const' | 'mut' | 'shadow' | 'freed'
+  let s = box(x, y, 0, w, d, 7, ink);
+  if (state === 'empty') {
+    const [cx, cy] = pos(x + w / 2, y + d / 2, 8);
+    s += g(cx, cy, txt(0, 0, 'свободно', 15, faceTop, 'dominant-baseline="central" style="fill:#9b9187"'));
+    return s;
+  }
+  const col = state === 'mut' ? mint : state === 'const' ? copper : metal;
+  const h = (state === 'shadow' || state === 'freed') ? 16 : 26;
+  const dim = (state === 'shadow' || state === 'freed') ? ' opacity=".68"' : '';
+  let b = box(x + 4, y + 4, 7, w - 8, d - 8, h, col) + box(x + 8, y + 8, 7 + h, w - 16, d - 16, 5, (state === 'shadow' || state === 'freed') ? cream : ivory);
+  const [tx, ty] = pos(x + w / 2, y + d / 2, 12 + h);
+  const valSize = fitSize(val, d - 18, 32, .62);
+  b += g(tx, ty, txt(0, 0, val, valSize, faceTop, 'dominant-baseline="central"' + dim));
+  if (frontLab) {
+    const [fx, fy] = pos(x + w / 2, y + d - 4, 7 + h * .5);
+    b += g(fx, fy, txt(0, 0, frontLab, fitSize(frontLab, w - 18, 14, .56), front, 'dominant-baseline="central" style="fill:#261f1a"'));
+  }
+  if (sideLab) {
+    const [sx, sy] = pos(x + w - 4, y + d / 2, 7 + h * .5);
+    b += g(sx, sy, txt(0, 0, sideLab, fitSize(sideLab, d - 14, 13, .56), side, 'dominant-baseline="central" style="fill:#261f1a"'));
+  }
+  return `<g class="${cls}"${dim}>` + s + b + '</g>';
+}
 function drawVars(animate) {
   const st = stateAt(LESSON, index), step = LESSON.steps[index], small = phone.matches;
   const all = []; for (const s of LESSON.steps) if (s.op === 'let' && !all.includes(s.to)) all.push(s.to);
-  const [w, h, slots, k, term, tk] = small ? [640, 760, [[160, 150], [470, 150], [315, 400]], .72, [315, 610], .62] : [1090, 505, [[190, 160], [470, 300], [750, 160]], .9, [930, 390], .85];
+  const used = all.slice(0, 3);
+  const [w, h, board, k, term, tk] = small
+    ? [640, 740, [320, 275], .92, [320, 610], .74]
+    : [1090, 505, [375, 255], 1.02, [825, 315], .96];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', (step.op === 'ask' ? step.text : headOf(step) + '. ' + step.text));
   let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
-  const used = all.slice(0, 3);
-  for (const i of used.map((_, i) => i)) out += g(...slots[i], '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
-  [...used.keys()].sort((p, q) => slots[p][1] - slots[q][1]).forEach(i => {
-    const name = used[i], v = st.vars[name];
-    const lab = !v ? 'Не объявлена' : v.status === 'freed' ? 'Вне области' : v.mutable ? 'mut · изменяемая' : 'без mut · постоянная';
-    out += g(...slots[i], `<g class="chip" data-name="${name}">` + chip(name, v ? v.status : 'none', v && v.status === 'owner' ? v.value : '', lab) + '</g>', k);
+  const activeCount = used.filter(nm => st.vars[nm] && st.vars[nm].status === 'owner').length;
+  const sideStatus = st.ended ? 'кадр освобождён' : activeCount ? `занято ${activeCount * 4} Б` : 'кадр пуст';
+  out += g(...board, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="52" rx="185" ry="86"/>', k);
+  let stack = base(108, 128, 'Стек функции main') + g(...pos(110, 0, -18), txt(0, 0, sideStatus, fitSize(sideStatus, 210, 17, .55), side));
+  // Рисуем ячейки от дальней к ближней (меньший y -> больший y)
+  const slotD = 96, gap = 16, totalD = used.length * slotD + (used.length - 1) * gap;
+  used.forEach((name, i) => {
+    const y0 = -totalD / 2 + i * (slotD + gap), v = st.vars[name];
+    const state = !v ? 'empty' : v.status === 'freed' ? 'freed' : v.mutable ? 'mut' : 'const';
+    const frontLab = !v ? '' : `${name}: i32 · 4 Б`;
+    const sideLab = !v ? '' : v.status === 'freed' ? 'освобождено' : v.mutable ? 'mut' : 'без mut';
+    const val = v ? String(v.value) : '';
+    stack += stackSlot(-78, y0, 156, slotD, val, frontLab, sideLab, state, `slot s-${name}`);
   });
+  out += g(...board, stack, k);
   if (st.out.length && !st.ended) {
     const lines = st.out.slice(-3);
     const terminal = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
       '<rect x="-84" y="-116" width="172" height="103" rx="8" fill="#938679"/><rect x="-89" y="-121" width="172" height="103" rx="8" fill="#eadaca"/><rect x="-80" y="-112" width="154" height="83" rx="4" fill="#263832"/>' +
-      txt(-3, -94, 'ВЫВОД', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') + lines.map((l, i) => txt(-3, -70 + i * 22, l, 20, '', 'style="fill:#ffdaa9;font-family:monospace"')).join('');
+      txt(-3, -94, 'ВЫВОД', 13, '', 'style="fill:#b8d3c4;letter-spacing:2px"') + lines.map((l, i) => txt(-3, -68 + i * 24, l, 22, '', 'style="fill:#ffdaa9;font-family:monospace"')).join('');
     out += g(...term, '<g class="screen">' + terminal + '</g>', tk);
   }
   svg.innerHTML = out + '</g>';
   if (animate && !reduced.matches) {
-    svg.querySelectorAll('.chip').forEach(c => {
-      const hit = (step.op === 'let' || step.op === 'assign') && c.dataset.name === step.to;
-      const cap = c.querySelector('.cap');
-      if (hit && cap) cap.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
-    });
-    if (step.op === 'print') svg.querySelectorAll('.screen').forEach(el => el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' }));
+    const pulse = el => el && el.animate([{ transform: 'translateY(-18px)', opacity: .25 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    if (step.op === 'let' || step.op === 'assign') pulse(svg.querySelector(`.s-${step.to}`));
+    if (step.op === 'print') pulse(svg.querySelector('.screen'));
   }
 }
 function drawShadow(animate) {
@@ -306,27 +339,42 @@ function drawShadow(animate) {
     else if (s.op === 'sShadow') { st.port = 'num'; st.shadowed = true; }
     else if (s.op === 'sPrint') { st.out = [...s.output]; }
   }
-  const [w, h, pTries, pOld, pNew, pSingle, k, kOld, term, tk] = small
-    ? [640, 740, [180, 220], [450, 175], [455, 385], [455, 220], .72, .60, [320, 600], .68]
-    : [1090, 505, [255, 255], [645, 165], [735, 305], [715, 255], .88, .72, [495, 405], .72];
+  const [w, h, pScope, pStack, k, term, tk] = small
+    ? [640, 780, [195, 195], [440, 445], .68, [175, 625], .66]
+    : [1090, 520, [235, 235], [755, 245], .85, [475, 435], .74];
   const svg = $('scene');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('aria-label', headOf(step) + '. ' + step.text);
   let out = `<defs><pattern id="grid" width="72" height="39.2" patternUnits="userSpaceOnUse"><path d="M0 0L72 39.2M72 0L0 39.2" stroke="#95816c" opacity=".14" stroke-width=".8"/></pattern><radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="mask"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="shadow" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="100%" height="100%" fill="url(#grid)" mask="url(#mask)"/><g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">`;
-  // Left chip: let mut tries
-  out += g(...pTries, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
-  out += g(...pTries, `<g class="tries">` + chip('tries', st.tries ? 'owner' : 'none', st.tries ? st.triesVal : '', st.tries ? 'mut · i32' : 'Не объявлена', 'Стек / tries') + '</g>', k);
-  // Right chip(s): let port (shadowing)
-  if (!st.shadowed) {
-    out += g(...pSingle, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="48" rx="150" ry="66"/>', k);
-    out += g(...pSingle, `<g class="port-str">` + chip('port', st.port === 'str' ? 'owner' : 'none', st.port === 'str' ? '"8080"' : '', st.port === 'str' ? 'без mut · &str' : 'Не объявлена', 'Стек / port') + '</g>', k);
-  } else {
-    // Old shadowed chip behind
-    out += g(...pOld, '<ellipse filter="url(#shadow)" fill="black" opacity=".4" cy="48" rx="140" ry="60"/>', kOld);
-    out += g(...pOld, `<g class="port-old" opacity=".68">` + chip('port', 'freed', '"8080"', 'затенено · &str', 'port (старый)') + '</g>', kOld);
-    // New active chip in front
-    out += g(...pNew, '<ellipse filter="url(#shadow)" fill="black" opacity=".56" cy="48" rx="150" ry="66"/>', k);
-    out += g(...pNew, `<g class="port-new">` + chip('port', 'owner', '8080', 'без mut · i32', 'port (новый)') + '</g>', k);
+  // Left: compiler scope table (names -> stack slots)
+  out += g(...pScope, '<ellipse filter="url(#shadow)" fill="black" opacity=".5" cy="48" rx="155" ry="70"/>', k);
+  let scope = base(92, 108, 'Имена в области main') + g(...pos(94, 0, -18), txt(0, 0, 'правила rustc', 16, side));
+  scope += stackSlot(-66, -88, 132, 76, 'tries', st.tries ? 'mut · i32' : '', '', st.tries ? 'mut' : 'empty', 'bind-tries');
+  scope += stackSlot(-66, 12, 132, 76, 'port', st.shadowed ? 'без mut · i32' : st.port ? 'без mut · &str' : '', '', st.port ? 'const' : 'empty', 'bind-port');
+  out += g(...pScope, scope, k);
+  // Right: ONE unified stack frame with 3 real memory slots (4 B, 16 B, 4 B)
+  out += g(...pStack, '<ellipse filter="url(#shadow)" fill="black" opacity=".53" cy="54" rx="190" ry="88"/>', k);
+  const bytesUsed = (st.tries ? 4 : 0) + (st.port ? 16 : 0) + (st.shadowed ? 4 : 0);
+  let stack = base(108, 162, 'Стек функции main') + g(...pos(110, 0, -18), txt(0, 0, `память · ${bytesUsed} Б`, 17, side));
+  stack += stackSlot(-78, -142, 156, 74, st.tries ? st.triesVal : '', st.tries ? 'i32 · 4 Б' : '', st.tries ? 'mut' : '', st.tries ? 'mut' : 'empty', 'slot-tries');
+  stack += stackSlot(-78, -50, 156, 98, st.port ? '"8080"' : '', st.port ? '&str · 16 Б' : '', st.shadowed ? 'затенено' : st.port ? 'без mut' : '', st.shadowed ? 'shadow' : st.port ? 'const' : 'empty', 'slot-port-old');
+  stack += stackSlot(-78, 66, 156, 74, st.shadowed ? '8080' : '', st.shadowed ? 'i32 · 4 Б' : '', st.shadowed ? 'без mut' : '', st.shadowed ? 'const' : 'empty', 'slot-port-new');
+  out += g(...pStack, stack, k);
+  // Binding wires from scope table names to stack slots
+  const toWorld = (orig, lx, ly, lz) => { const [u, v] = pos(lx, ly, lz); return [orig[0] + u * k, orig[1] + v * k]; };
+  const bindWire = (from, to, bend = -55) => {
+    const dx = (to[0] - from[0]) * .35;
+    let r = wire(`M${from[0]} ${from[1]}C${from[0] + dx} ${from[1] + bend * k},${to[0] - dx} ${to[1] + bend * k},${to[0]} ${to[1]}`);
+    for (const pt of [from, to]) r += g(...pt, '<circle r="6.5" fill="#ab6844"/><circle r="3.5" fill="#ffdaaa" stroke="none"/>');
+    return r;
+  };
+  if (st.tries) {
+    out += bindWire(toWorld(pScope, 66, -50, 26), toWorld(pStack, -78, -105, 26), -62);
+  }
+  if (st.port === 'str') {
+    out += bindWire(toWorld(pScope, 66, 50, 26), toWorld(pStack, -78, -1, 26), -45);
+  } else if (st.shadowed) {
+    out += bindWire(toWorld(pScope, 66, 50, 26), toWorld(pStack, -78, 103, 26), -35);
   }
   // Terminal
   if (st.out.length) {
@@ -338,10 +386,11 @@ function drawShadow(animate) {
   }
   svg.innerHTML = out + '</g>';
   if (animate && !reduced.matches) {
-    const pulse = el => el && el.animate([{ transform: 'translateY(-21px)', opacity: .2 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
-    if (step.op === 'sMutInit' || step.op === 'sMutUpdate') pulse(svg.querySelector('.tries .cap'));
-    if (step.op === 'sBind') pulse(svg.querySelector('.port-str .cap'));
-    if (step.op === 'sShadow') pulse(svg.querySelector('.port-new .cap'));
+    const pulse = el => el && el.animate([{ transform: 'translateY(-18px)', opacity: .25 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.18,.8,.25,1)', fill: 'backwards' });
+    svg.querySelectorAll('.wire path:not(.signal)').forEach(p => { const len = p.getTotalLength(); p.animate([{ strokeDasharray: len + ' ' + len, strokeDashoffset: len }, { strokeDasharray: len + ' ' + len, strokeDashoffset: 0 }], { duration: 500, easing: 'ease-out' }); });
+    if (step.op === 'sMutInit' || step.op === 'sMutUpdate') pulse(svg.querySelector('.slot-tries'));
+    if (step.op === 'sBind') pulse(svg.querySelector('.slot-port-old'));
+    if (step.op === 'sShadow') pulse(svg.querySelector('.slot-port-new'));
     if (step.op === 'sPrint') pulse(svg.querySelector('.screen'));
   }
 }
