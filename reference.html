@@ -237,7 +237,7 @@ const phone = matchMedia('(max-width:760px)'), reduced = matchMedia('(prefers-re
 let index = 0, timer = null, prevKey = '';
 const PMODE = LESSON.steps.some(x => x.op === 'compile');
 HEAD.source = 'Файл с кодом'; HEAD.edit = 'Исправляем код'; HEAD.run = 'Запуск программы';
-function headOf(s) { return s.op === 'compile' ? (s.ok ? 'Компиляция прошла' : 'Компиляция остановилась') : HEAD[s.op]; }
+function headOf(s) { return s.heading ?? (s.op === 'compile' ? (s.ok ? 'Компиляция прошла' : 'Компиляция остановилась') : HEAD[s.op]); }
 const red = ['#f4958b', '#b0453d', '#d96a60'];
 function screenXml(inner) {
   return '<rect x="-130" y="-130" width="262" height="124" rx="8" fill="#938679"/><rect x="-135" y="-135" width="262" height="124" rx="8" fill="#eadaca"/><rect x="-126" y="-126" width="244" height="106" rx="4" fill="#263832"/>' + inner;
@@ -631,6 +631,11 @@ function drawFunctions(animate) {
   }
 }
 function draw(animate) {
+  if (['arrays','copy','tuples'].includes(LESSON.id)) return drawRows(animate);
+  if (LESSON.id === 'utf8') return drawUtf8(animate);
+  if (LESSON.id === 'neighbors'||LESSON.id === 'matrix') return drawGrid(animate);
+  if (LESSON.id === 'borrowing') return drawBorrowing(animate);
+  if (LESSON.id === 'slices') return drawSlices(animate);
   if (LESSON.id === 'reference') return drawReference(animate);
   if (PMODE) return drawPipe(animate);
   if (OVMODE) return drawOverflow(animate);
@@ -705,7 +710,7 @@ function draw(animate) {
 }
 
 // ---------- Проигрыватель ----------
-const N = LESSON.steps.length;
+let N = LESSON.steps.length;
 
 Object.assign(HEAD, {
   initial:'Начальный счёт',
@@ -878,14 +883,18 @@ function show(i, auto = false) {
   centerCode();
 }
 
-LESSON.steps.forEach((step,i) => {
-  const b = document.createElement('button');
-  b.textContent = i+1;
-  b.title = headOf(step);
-  b.setAttribute('aria-label', `Шаг ${i+1}: ${b.title}`);
-  b.onclick = () => show(i);
-  $('steps').append(b);
-});
+function resetSteps(start=0) {
+  N = LESSON.steps.length;
+  $('steps').replaceChildren(...LESSON.steps.map((step,i) => {
+    const b = document.createElement('button');
+    b.textContent = i+1;
+    b.title = headOf(step);
+    b.setAttribute('aria-label', `Шаг ${i+1}: ${b.title}`);
+    b.onclick = () => show(i);
+    return b;
+  }));
+  show(start);
+}
 $('back').onclick = () => show(index-1);
 $('forward').onclick = () => show((index+1)%N);
 $('restart').onclick = () => show(0);
@@ -929,6 +938,7 @@ $('codeBtn').onclick = () => {
 };
 document.onkeydown = e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowRight') show(index+1);
   if (e.key === 'ArrowLeft') show(index-1);
   if (e.code === 'KeyR') replay.click();
@@ -942,5 +952,5 @@ document.onkeydown = e => {
   }
 };
 phone.onchange = () => draw(false);
-show(0);
+resetSteps();
 </script></html>
