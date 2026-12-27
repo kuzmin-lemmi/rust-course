@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust · Интерактивный пример</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
+
+[hidden]{display:none!important}
+body{--green:#a7e5c9;--line:#49433f;--mono:Consolas,monospace}
+main{height:auto;min-height:100dvh;max-width:1000px;padding:18px;gap:12px;grid-template-rows:auto 1fr auto auto}
+h1{font-size:clamp(21px,3.5vw,32px);margin:0}
+header{align-items:center}
+header small{margin-bottom:5px}
+#codeBtn{font-weight:600;flex:none}
+#work{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#canvas{position:relative;isolation:isolate}
+#canvas:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(28deg,transparent 0 30px,#cbb59320 30px 31px),repeating-linear-gradient(-28deg,transparent 0 30px,#cbb59320 30px 31px);mask-image:radial-gradient(ellipse,#000 10%,transparent 75%)}
+#scene{height:auto;max-height:clamp(215px,38dvh,390px);width:100%;margin:0}
+#scene .signal{animation-iteration-count:1}
+#scene .unit{filter:drop-shadow(0 12px 7px #0006)}
+#readout{font:600 clamp(15px,2.4vw,21px)/1.35 var(--mono);color:var(--green);text-align:center;overflow-wrap:anywhere}
+#controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+#controls button,footer button{padding:6px 12px;font-weight:600;min-height:39px}
+button[aria-pressed=true],button[data-primary=true]{border-color:#ffae77;color:#ffd1ae;background:#493326}
+button:disabled{opacity:.45}
+input{accent-color:var(--accent)}
+#explain{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:40% 1fr;gap:15px;align-items:center;min-height:124px}
+#explain>*{min-width:0}
+#statement{font-size:15px}
+#note{font-size:16px;color:#e5ddd5}
+footer{padding-top:10px;gap:8px}
+#steps{max-width:none}
+#steps button{font-weight:600;padding:0}
+dialog{width:min(650px,96vw);max-height:92dvh;padding:16px}
+dialog pre{font:14px/1.65 var(--mono);overflow:auto;max-height:67dvh;counter-reset:line}
+dialog pre span{min-height:1.65em;width:max-content;min-width:100%}
+dialog pre span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b4a89c}
+dialog::backdrop{background:#0f0d0bd9}
+@media(max-width:650px){
+  main{padding:12px;gap:10px}
+  #explain{grid-template-columns:1fr;gap:7px;min-height:0;padding-top:9px}
+  #statement{font-size:14px}
+  #note{font-size:14px;line-height:1.38}
+  #controls button,footer button{font-size:14px;padding:6px 8px}
+  #controls{gap:5px}
+  #work{gap:10px}
+  h2{font-size:18px}
+  footer{gap:5px;padding-top:4px}
+  #steps button{min-height:28px}
+  #codeBtn{font-size:14px;padding:6px 8px}
+  header small{font-size:11px;letter-spacing:1px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header><div><small id="kicker"></small><h1></h1></div><button id="codeBtn">Код Rust</button></header>
+<section id="work">
+<div id="canvas"><svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img"></svg></div>
+<div id="readout"></div>
+<div id="controls"></div>
+</section>
+<section id="explain" aria-live="polite">
+<div><small id="number"></small><div id="statement"></div></div>
+<div><h2 id="heading"></h2><p id="note"></p></div>
+</section>
+<footer>
+<div class="tools"><button id="reset" title="Вернуть исходные данные" aria-label="Сбросить пример">↺</button><button id="play">▶ Авто</button></div>
+<div id="steps"></div>
+<nav><button id="back">Назад</button><button id="forward">Далее →</button></nav>
+</footer>
+</main>
+<dialog id="code" aria-label="Программа Rust"><div class="row"><h2>main.rs</h2><button id="close">Закрыть</button></div><pre id="program"></pre></dialog>
+<script>
+const lab={"id":"sensor","title":"Поля структуры Sensor","lesson":"5.1","topic":"struct"};
+const A = .90, B = .49, pos = (x, y, z = 0) => [(x - y) * A, (x + y) * B - z];
+const g = (x, y, s, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const poly = (v, c, w = 1.2) => `<polygon points="${v.join(' ')}" fill="${c}" stroke-width="${w}"/>`;
+const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" ${extra}/>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txt = (x, y, str, size = 18, t = '', style = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="bold" transform="${t || 'translate(0 0)'}" ${style}>${esc(str)}</text>`;
+const fitSize = (text, maxW, baseSize, factor = .58) => Math.min(baseSize, maxW / Math.max(Array.from(String(text)).length * factor, 1));
+const faceTop = 'matrix(.9 -.49 .9 .49 0 0)', front = 'matrix(.9 .49 0 1 0 0)', side = 'matrix(.9 -.49 0 1 0 0)';
+const cream = ['#f0e2d4', '#d4c0af', '#e3d3c7'], ivory = ['#fff5e8', '#e5d6c6', '#f3e5d5'], copper = ['#f9b083', '#c87950', '#e68c5c'], metal = ['#aaa39a', '#756f6b', '#8b837b'], mint = ['#a7c7b5', '#638578', '#7a9e8e'], ink = ['#534f4b', '#353330', '#403c38'];
+function box(x, y, z, w, d, h, col, lw = 1.2) {
+  const a = pos(x, y, z + h), b = pos(x + w, y, z + h), c = pos(x + w, y + d, z + h), e = pos(x, y + d, z + h), down = p => [p[0], p[1] + h];
+  return poly([e, c, down(c), down(e)], col[1], lw) + poly([c, b, down(b), down(c)], col[2], lw) + poly([a, b, c, e], col[0], lw);
+}
+function base(n, m, label) {
+  let p = box(-n, -m, -32, 2 * n, 2 * m, 27, metal) + box(-n - 2, -m - 2, -25, 2 * n + 4, 2 * m + 4, 25, cream);
+  p += g(...pos(n === 106 ? 13 : 0, m + 2, -19), txt(0, 0, label, fitSize(label, 2 * n - 24, 18, .55), front));
+  for (let x of [-n + 11, n - 11]) for (let y of [-m + 11, m - 11]) {
+    let [u, v] = pos(x, y); p += `<ellipse cx="${u}" cy="${v}" rx="4" ry="2.3" fill="#b9ac9f" stroke="#958779"/>` + path(`M${u - 2} ${v + 1}l4 -2`, '#73675d', .9);
+  }
+  return p;
+}
+// Блок переменной: name, status = owner | moved | none | freed
+function wire(d) {
+  return '<g class="wire">' + path(d, '#251d18', 12) + path(d, '#a05a38', 9) + path(d, '#ea9863', 6) + path(d, '#ffd7a0', 1.8) + path(d, '#fff6d8', 5, 'class="signal"') + '</g>';
+}
+
+function screenXml(inner) {
+  return '<rect x="-130" y="-130" width="262" height="124" rx="8" fill="#938679"/><rect x="-135" y="-135" width="262" height="124" rx="8" fill="#eadaca"/><rect x="-126" y="-126" width="244" height="106" rx="4" fill="#263832"/>' + inner;
+}
+const mono = (x, y, s, size, fill, anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="bold" style="fill:${fill};font-family:Consolas,monospace">${esc(s)}</text>`;
+
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+document.title=document.querySelector('h1').textContent=lab.title;
+$('kicker').textContent=`RUST  /  ${lab.lesson}  /  ${lab.topic}`;
+function addStyle(css){
+  const style=document.createElement('style');
+  style.textContent=css;
+  document.head.append(style);
+}
+// One rack unit, with a bank of vents and a status lamp on its front panel.
+function server(levels){
+  let art=base(82,78,'');
+  for(let level=0;level<levels;level++){
+    const z=level*35;
+    art+=box(-62,-59,z,124,118,34,ink)+box(-65,-62,z+4,130,124,27,cream);
+    art+=g(...pos(-2,63,z+17),`<g transform="${front}">`+
+      path('M-52 0H53','#473e38',17)+path('M-45 0h10','#95dfbd',6,'class="lamp"')+
+      Array.from({length:10},(_,j)=>path(`M${-23+j*7} -4v8`,'#918478',2)).join('')+'</g>');
+    art+=g(...pos(66,0,z+17),`<g transform="${side}">`+
+      Array.from({length:3},(_,j)=>path(`M${-48+j*34} 0h24`,'#817468',9)).join('')+'</g>');
+  }
+  return art+box(-66,-63,35*levels-3,132,126,7,ivory);
+}
+const illustration=content=>`<g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">${content}</g>`;
+let current=0, timer=null, model;
+function stop(){
+  clearInterval(timer);
+  timer=null;
+  $('play').textContent='▶ Авто';
+}
+function visit(n,automatic=false){
+  if(!automatic)stop();
+  example.prepare?.(n);
+  model=example.build();
+  const {steps,code}=model;
+  current=Math.min(Math.max(n,0),steps.length-1);
+  const last=current===steps.length-1;
+  if(last)stop();
+  const step=steps[current];
+  const line=step.line??code.findIndex(t=>t.trim()===step.at);
+  if(line<0)throw Error(`Не найдена строка: ${step.at}`);
+  $('heading').textContent=step.title;
+  $('note').textContent=step.note;
+  $('statement').textContent=step.at;
+  $('number').textContent=`ШАГ ${current+1} ИЗ ${steps.length} · СТРОКА ${line+1}`;
+  $('readout').textContent=step.result;
+  $('back').disabled=current===0;
+  $('forward').textContent=last?'Сначала':'Далее →';
+  if($('steps').children.length!==steps.length){
+    $('steps').replaceChildren(...steps.map((_,i)=>{
+      const b=document.createElement('button');
+      b.textContent=i+1;
+      b.onclick=()=>visit(i);
+      return b;
+    }));
+  }
+  [...$('steps').children].forEach((b,i)=>{
+    b.title=steps[i].title;
+    b.setAttribute('aria-label',`Шаг ${i+1}: ${b.title}`);
+    b.className=i===current?'now':i<current?'past':'';
+    b.setAttribute('aria-current',i===current?'step':'false');
+  });
+  model.line=line;
+  example.paint(step);
+}
+const stage=$('scene');
+const warning=['#ffad9d','#ab5549','#dc7969'];
+addStyle(`
+  #scene .legend{fill:#f4e7d9;font-family:Consolas,monospace}
+  #scene .green{fill:#a7e5c9}
+  #scene .orange{fill:#ffb481}
+  #scene .red{fill:#ffafa0}
+  #scene .muted{fill:#bcb1a8}
+  #scene .wire.copied path:nth-child(3){stroke:#71baa4}
+  #scene .wire.bad path{stroke:#f49384;stroke-dasharray:9 9}
+  #scene .wire.bad .signal{display:none}
+  #readout.error{color:#ffaca0}
+  #controls label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}
+  #controls input[type=checkbox]{width:18px;height:18px;margin:0}
+  #controls input[type=range]{min-width:0;width:100%;height:30px;margin:0}
+  #controls output{font:600 16px var(--mono);color:#ffc395;white-space:nowrap}
+  #controls select{background:#302b27;color:#ffbf92;border:1px solid #79553e;border-radius:8px;font:600 15px var(--mono);padding:6px}
+  #controls .wide{width:100%;max-width:520px;justify-content:center}
+  #controls .wide input{flex:1}
+  #controls .wide output{min-width:68px}
+  @media(max-width:480px){
+    #controls label,#controls output,#controls select{font-size:14px}
+    #scene{max-height:32dvh}
+  }`);
+function legend(x,y,value,size=25,color=''){
+  return txt(x,y,value,size,'',`class="legend ${color}"`);
+}
+function block(value,color=copper){
+  const size=fitSize(value,130,33,.61);
+  return box(-48,-47,-16,96,94,14,ink)+box(-46,-45,-3,92,90,22,color)
+    +box(-42,-41,19,84,82,6,ivory)+txt(0,-17,value,size);
+}
+function cable(d,kind=''){
+  return wire(d).replace('class="wire"',`class="wire ${kind}"`);
+}
+function paintStage(width,height,content,step){
+  stage.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  stage.setAttribute('aria-label',`${step.title}. ${step.result}. ${step.note}`);
+  stage.innerHTML=illustration(content);
+  $('readout').classList.toggle('error',!!step.error);
+  if(reduced.matches)return;
+  for(const el of stage.querySelectorAll('.lift')){
+    el.animate([{transform:'translateY(8px)',opacity:.5},{transform:'translateY(0)',opacity:1}],{duration:320,easing:'ease-out'});
+  }
+}
+
+$('controls').innerHTML=`
+  <label>id <select id="sensorID"><option>101</option><option>7</option><option>203</option></select></label>
+  <label><input type="checkbox" id="active" checked>active</label>
+  <button id="write" aria-pressed="false">+1 °C через mut</button>
+  <label class="wide">Начальная temp <input id="temp" type="range" min="-40" max="125" value="54.5" step="0.5"><output id="degrees"></output></label>`;
+let write=false;
+const fields=['id','temp','active'];
+const types=['u32','f64','bool'];
+const example={
+  reset(){
+    $('sensorID').value='101';$('temp').value='54.5';$('active').checked=true;write=false;
+  },
+  build(){
+    const values=[$('sensorID').value,Number($('temp').value).toFixed(1),String($('active').checked)];
+    const result=(Number(values[1])+(write?1:0)).toFixed(1);
+    const init=`let ${write?'mut ':''}cpu = Sensor {`;
+    const code=['#[derive(Debug, Clone, Copy, PartialEq)]','struct Sensor {',
+      ...fields.map((name,i)=>`    ${name}: ${types[i]},`),'}','','fn main() {','    '+init,
+      ...fields.map((name,i)=>`        ${name}: ${values[i]},`),'    };','    println!("Температура: {}", cpu.temp);'];
+    if(write)code.push('    cpu.temp += 1.0;');
+    code.push('    println!("{cpu:?}");','}');
+    const steps=[
+      {at:'struct Sensor {',title:'Тип задаёт набор полей',note:'У датчика есть номер, температура и признак активности. Под именами полей показаны их типы. Выбери начальные данные и нажми «Далее».',result:'Sensor { id, temp, active }'},
+      {at:init,title:'Создаём экземпляр cpu',note:'Rust сопоставляет значения с полями по именам. При создании cpu нужно заполнить все три поля.',result:'cpu: Sensor'},
+      ...fields.map((name,i)=>({at:`${name}: ${values[i]},`,title:`Поле ${name}: ${types[i]}`,field:i,
+        note:['Номер датчика хранится в целом беззнаковом числе. Выбери другой id и сравни поля.','Температура может быть дробной. Ползунок меняет значение, с которым создаётся cpu.','Значение true означает, что датчик включён. Сними галочку active и проверь, какие данные изменятся.'][i],result:`cpu.${name} = ${values[i]}`})),
+      {at:'println!("Температура: {}", cpu.temp);',title:'Читаем поле через точку',field:1,note:'Слева от точки стоит имя экземпляра, справа — имя поля. Нажми «+1 °C через mut», чтобы добавить в программу запись в это поле.',result:`cpu.temp → ${values[1]}`}
+    ];
+    if(write)steps.push({at:'cpu.temp += 1.0;',field:1,changed:true,title:'Меняем только температуру',note:'В объявлении появилось let mut cpu. Теперь можно изменить поле temp. Номер и признак активности остались прежними.',result:`${values[1]} + 1.0 = ${result}`});
+    steps.push({at:'println!("{cpu:?}");',changed:write,title:'Печатаем весь экземпляр',note:'Благодаря Debug видны имена полей и значения. Сравни вывод с начальными данными.',result:`Sensor { id: ${values[0]}, temp: ${result}, active: ${values[2]} }`});
+    return {steps,code,values,result};
+  },
+  paint(step){
+    $('write').setAttribute('aria-pressed',String(write));
+    $('degrees').value=model.values[1]+' °C';
+    let art=legend(318,35,current===0?'struct Sensor':write?'let mut cpu: Sensor':'let cpu: Sensor',31,'orange');
+    for(const [i,name] of fields.entries()){
+      const x=109+i*209;
+      const active=step.field===i;
+      const value=step.changed&&i===1?model.result:model.values[i];
+      art+=legend(x,97,name,30,active?'orange':'')+
+        g(x,195,`<g class="${active?'lift':''}">${block(current===0?'?':value,active?copper:current===0?metal:mint)}</g>`)+
+        legend(x,304,types[i],27,'green');
+    }
+    paintStage(636,330,art,step);
+  }
+};
+$('sensorID').onchange=()=>visit(2);
+$('temp').oninput=()=>visit(write?6:3);
+$('active').onchange=()=>visit(4);
+$('write').onclick=()=>{write=!write;visit(write?6:5);};
+
+$('back').onclick=()=>visit(current-1);
+$('forward').onclick=()=>visit((current+1)%model.steps.length);
+$('reset').onclick=()=>{example.reset();visit(0);};
+$('play').onclick=()=>{
+  if(timer)return stop();
+  if(current===model.steps.length-1)visit(0);
+  $('play').textContent='Ⅱ Пауза';
+  timer=setInterval(()=>visit(current+1,true),5500);
+};
+$('codeBtn').onclick=()=>{
+  stop();
+  $('program').replaceChildren(...model.code.map((text,i)=>{
+    const line=document.createElement('span');
+    line.textContent=text;
+    if(i===model.line)line.className='on';
+    return line;
+  }));
+  $('code').showModal();
+  $('program').querySelector('.on').scrollIntoView({block:'center'});
+};
+$('close').onclick=()=>$('code').close();
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||$('code').open||e.target.matches('input,select')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'&&current<model.steps.length-1)visit(current+1);
+  if(e.key==='ArrowLeft'&&current>0)visit(current-1);
+});
+visit(0);
+</script></html>
