@@ -48,20 +48,57 @@ h1,h2,p{overflow-wrap:break-word}
   button{padding:8px 10px;min-height:38px;font-size:14px}
   .tools,nav{gap:6px}
 }
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
 </style>
 <main>
-<header><div><h1 id="title"></h1></div>
+<header><div><h1 id="title"></h1></div><button id="zoom" aria-pressed="false" title="Масштаб схемы">Увеличить</button>
 <button id="codeBtn" aria-label="Открыть код Rust"><svg viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg><span>Код Rust</span></button></header>
-<figure><svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
-<section id="detail" aria-live="polite"><div><small id="number"></small><div id="statement"></div></div><div id="copy"><h2 id="heading"></h2><p id="note"></p><div id="choices"></div><p id="feedback"></p></div></section>
+<figure><pre id="source" hidden tabindex="0" aria-label="Код Rust"></pre><svg id="scene" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
+<section id="detail" aria-live="polite"><div><small id="number"></small><div id="statement"></div></div><div id="copy"><h2 id="heading"></h2><p id="note"></p><p id="question" hidden></p><div id="choices" role="group" aria-labelledby="question"></div><p id="feedback"></p></div></section>
 <footer>
 <div class="tools"><button id="restart" title="Сначала" aria-label="Сначала"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button id="play" aria-label="Автопоказ"></button></div>
 <div id="steps"></div>
 <nav><button id="back" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="optional">Назад</span></button><button id="forward">Далее</button></nav>
 </footer></main>
-<dialog id="code"><div class="row"><h2>Программа на Rust</h2><button id="close" aria-label="Закрыть">✕</button></div><pre id="source"></pre><p>Стрелка на схеме обозначает владение. Расположение объектов условное.</p></dialog>
 <script>
-const LESSON = {"version":1,"id":"char-u8","title":"u8 (1 байт) против char (4 байта)","code":["fn main() {","    let byte: u8 = b'A';","    let ru: char = 'Ж';","    let crab: char = '🦀';","}"],"steps":[{"id":"byte","line":2,"op":"chByte","text":"u8 — это ровно 1 байт. Литерал b'A' хранит код ASCII 65. Кириллица в один байт не помещается."},{"id":"ru","line":3,"op":"chRu","text":"Переменная char в стеке всегда занимает 4 байта (код Unicode U+0416). А в UTF-8 строке буква «Ж» займёт 2 байта."},{"id":"crab","line":4,"op":"chCrab","text":"Эмодзи в стеке — те же 4 байта (код U+1F980). В UTF-8 строке такой символ займёт все 4 байта."}]};
+const LESSON = {"version":1,"id":"char-u8","title":"u8 (1 байт) против char (4 байта)","code":["fn main() {","    let byte: u8 = b'A';","    let ru: char = 'Ж';","    let crab: char = '🦀';","}"],"steps":[{"id":"byte","line":2,"op":"chByte","text":"Значение b'A' имеет тип u8. Это код латинской буквы A в ASCII: 65."},{"id":"ru","line":3,"op":"chRu","text":"Для «Ж» в строке UTF-8 нужны 2 байта. Та же буква в переменной типа char занимает 4 байта.","quiz":["Сколько байт займёт символ краба в переменной типа char?",["4","8"],0,"Размер char всегда равен 4 байтам, какой бы символ ты ни выбрал."]},{"id":"crab","line":4,"op":"chCrab","text":"Эмодзи в стеке — те же 4 байта (код U+1F980). В UTF-8 строке такой символ займёт все 4 байта."}]};
 const $ = id => document.getElementById(id);
 
 // ---------- Модель: состояние шага восстанавливается из JSON ----------
@@ -422,7 +459,8 @@ function drawOverflow(animate) {
   const [tx, ty] = pos(0, 0, 12 + hgt);
   stack += g(tx, ty, txt(0, -10, val, 42, faceTop, 'dominant-baseline="central"') + txt(0, 22, bits, 14, faceTop, 'dominant-baseline="central" style="fill:#6b5c50;font-family:Consolas,monospace"'));
   const [fx, fy] = pos(0, 58, 7 + hgt * .5);
-  stack += g(fx, fy, txt(0, 0, 'level: u8', 17, front, 'dominant-baseline="central" style="fill:#261f1a"'));
+  const resultName = op === 'ovWrap' ? 'wrap' : op === 'ovSat' ? 'sat' : 'level';
+  stack += g(fx, fy, txt(0, 0, resultName + ': u8', 17, front, 'dominant-baseline="central" style="fill:#261f1a"'));
   const [sx, sy] = pos(74, 0, 7 + hgt * .5);
   stack += g(sx, sy, txt(0, 0, '8 бит', 16, side, 'dominant-baseline="central" style="fill:#261f1a"')) + '</g>';
   out += g(...pStack, stack, k);
@@ -574,7 +612,8 @@ function drawFunctions(animate) {
   if (op === 'fnRet') {
     const rFrom = toW(pAdd, -98, 0, 12), rTo = toW(pMain, 56, 80, 38);
     out += link(rFrom, rTo, -58);
-    out += g((rFrom[0] + rTo[0]) / 2, (rFrom[1] + rTo[1]) / 2 - 44, txt(0, 0, 'x + y = 20', 14, '', 'style="fill:#ffdaa9;font-family:Consolas,monospace"'));
+    const bx = (rFrom[0] + rTo[0]) / 2 + 88, by = Math.min(rFrom[1], rTo[1]) - 44;
+    out += g(bx, by, '<rect x="-52" y="-15" width="104" height="30" rx="8" fill="#263832" stroke="#f6ae7f" stroke-width="1.5"/>' + txt(0, 0, 'x + y = 20', 14, '', 'dominant-baseline="central" style="fill:#ffdaa9;font-family:Consolas,monospace"'));
   }
   if (op === 'fnPrint') {
     const panel = box(-58, -38, -9, 116, 76, 10, metal) + box(-9, -16, 0, 18, 32, 28, ink) +
@@ -666,51 +705,139 @@ function draw(animate) {
 
 // ---------- Проигрыватель ----------
 const N = LESSON.steps.length;
-function stop() { clearInterval(timer); timer = null; $('play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg>Авто'; }
-function highlight(line) {
-  const box = $('statement'); box.replaceChildren();
-  for (const part of line.trim().split(/(\blet\b|\bmut\b|println!|"[^"]*")/)) {
-    if (!part) continue;
-    const el = document.createElement(part[0] === '"' ? 'b' : /^(let|mut|println!)$/.test(part) ? 'span' : 'i');
-    el.textContent = part; if (el.tagName === 'I') el.style.fontStyle = 'normal'; box.append(el);
-  }
+
+Object.assign(HEAD, {source:'Исходный код', edit:'Исправляем вызов макроса', run:'Запуск программы', scMut:'Меняем timeout внутри блока'});
+document.title = $('title').textContent = LESSON.title;
+const replay = document.createElement('button');
+replay.id = 'replay';
+replay.textContent = 'Повтор шага';
+replay.title = 'Повторить анимацию шага (R)';
+replay.setAttribute('aria-label', replay.title);
+$('play').after(replay);
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = '▶ Авто';
+  $('play').setAttribute('aria-pressed', 'false');
 }
-function show(i, auto = false, animate = true) {
+
+function question(quiz) {
+  $('choices').replaceChildren();
+  $('feedback').textContent = '';
+  $('question').hidden = !quiz;
+  if (!quiz) return;
+  const [prompt, options, correct, reason] = quiz;
+  $('question').textContent = prompt;
+  options.forEach((label, i) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = () => {
+      stop();
+      for (const b of $('choices').children) b.setAttribute('aria-pressed', String(b === button));
+      $('feedback').dataset.ok = i === correct;
+      $('feedback').textContent = (i === correct ? 'Верно. ' : 'Попробуй ещё раз. ') + reason;
+    };
+    $('choices').append(button);
+  });
+}
+
+function centerCode() {
+  const source = $('source');
+  const line = source.querySelector('.on');
+  if (!source.hidden) source.scrollTop = line.offsetTop - source.offsetTop - (source.clientHeight-line.offsetHeight)/2;
+}
+
+function show(i, auto = false) {
   if (i < 0 || i >= N) return;
   index = i;
-  const s = LESSON.steps[i], ask = s.op === 'ask';
-  if (!auto || ask || i === N - 1) stop();
-  draw(animate);
-  $('number').textContent = `RUST   /   ШАГ ${String(i + 1).padStart(2, '0')} ИЗ ${String(N).padStart(2, '0')}`;
-  const CODE = stateAt(LESSON, i).code; highlight(CODE[s.line - 1]);
-  $('heading').textContent = ask ? s.text : headOf(s);
-  $('note').textContent = ask ? 'Выбери ответ.' : s.text;
-  $('source').replaceChildren();
-  CODE.forEach((t, j) => { const l = document.createElement('span'); l.textContent = t; if (j === s.line - 1) l.className = 'on'; $('source').append(l); });
-  $('feedback').textContent = ''; $('choices').replaceChildren();
-  if (ask) s.answers.forEach((label, j) => {
-    const btn = document.createElement('button'); btn.textContent = label;
-    btn.onclick = () => { for (const t of $('choices').children) t.setAttribute('aria-pressed', String(t === btn)); $('feedback').textContent = j === s.correct ? 'Верно.' : s.hint; };
-    $('choices').append(btn);
+  const step = LESSON.steps[i];
+  if (!auto || step.quiz || i === N-1) stop();
+  $('number').textContent = `ШАГ ${i+1} ИЗ ${N} · СТРОКА ${step.line}`;
+  $('heading').textContent = headOf(step);
+  $('note').textContent = step.text;
+  question(step.quiz);
+  const code = stateAt(LESSON, i).code;
+  $('statement').textContent = code[step.line-1].trim();
+  $('source').replaceChildren(...code.map((text,j) => {
+    const line = document.createElement('span');
+    line.textContent = text;
+    if (j+1 === step.line) line.className = 'on';
+    return line;
+  }));
+  $('back').disabled = i === 0;
+  $('forward').textContent = i === N-1 ? 'Сначала' : 'Далее →';
+  [...$('steps').children].forEach((b,j) => {
+    b.className = i === j ? 'now' : j < i ? 'past' : '';
+    b.setAttribute('aria-current', i === j ? 'step' : 'false');
   });
-  $('back').disabled = !i;
-  $('forward').innerHTML = i === N - 1 ? 'Повторить' : 'Далее <svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
-  [...$('steps').children].forEach((b, j) => b.className = i === j ? 'now' : j < i ? 'past' : '');
+  draw(true);
+  centerCode();
 }
-document.title = LESSON.title + ' · Rust / InfoShag';
-$('title').textContent = LESSON.title;
-LESSON.steps.forEach((s, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.title = s.op === 'ask' ? s.text : headOf(s); b.onclick = () => show(i); $('steps').append(b); });
-$('back').onclick = () => show(index - 1); $('forward').onclick = () => show((index + 1) % N);
+
+LESSON.steps.forEach((step,i) => {
+  const b = document.createElement('button');
+  b.textContent = i+1;
+  b.title = headOf(step);
+  b.setAttribute('aria-label', `Шаг ${i+1}: ${b.title}`);
+  b.onclick = () => show(i);
+  $('steps').append(b);
+});
+$('back').onclick = () => show(index-1);
+$('forward').onclick = () => show((index+1)%N);
 $('restart').onclick = () => show(0);
-$('play').onclick = () => { if (timer) return stop(); if (index === N - 1) show(0); $('play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Пауза'; timer = setInterval(() => show(index + 1, true), 5200); };
-$('codeBtn').onclick = () => { stop(); $('code').showModal(); }; $('close').onclick = () => $('code').close();
-document.onkeydown = e => { if ($('code').open) return; if (e.target.tagName === 'BUTTON' && e.code === 'Space') return; if (e.key === 'ArrowRight') show(index + 1); if (e.key === 'ArrowLeft') show(index - 1); if (e.code === 'Space') { e.preventDefault(); $('play').click(); } };
+replay.onclick = () => {
+  stop();
+  if (phone.matches && !$('source').hidden) $('codeBtn').click();
+  draw(true);
+};
+$('play').onclick = () => {
+  if (timer) return stop();
+  if (index === N-1) {
+    show(0);
+    if (LESSON.steps[0].quiz) return;
+  }
+  $('play').textContent = 'Ⅱ Пауза';
+  $('play').setAttribute('aria-pressed','true');
+  timer = setInterval(() => show(index+1,true), 6500);
+};
+$('codeBtn').setAttribute('aria-label','Код Rust');
+$('codeBtn').setAttribute('aria-pressed','false');
+const figure = $('scene').parentElement;
+function zoom(active) {
+  figure.classList.toggle('zoomed',active);
+  $('zoom').textContent = active ? 'Уместить' : 'Увеличить';
+  $('zoom').setAttribute('aria-pressed',String(active));
+  if (active) {
+    $('source').hidden = true;
+    $('codeBtn').setAttribute('aria-pressed','false');
+    figure.scrollLeft = (figure.scrollWidth-figure.clientWidth)/2;
+    figure.scrollTop = 0;
+  } else {
+    figure.scrollTo(0,0);
+  }
+}
+$('zoom').onclick = () => zoom(!figure.classList.contains('zoomed'));
+$('codeBtn').onclick = () => {
+  zoom(false);
+  $('source').hidden = !$('source').hidden;
+  $('codeBtn').setAttribute('aria-pressed',String(!$('source').hidden));
+  centerCode();
+};
+document.onkeydown = e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'ArrowRight') show(index+1);
+  if (e.key === 'ArrowLeft') show(index-1);
+  if (e.code === 'KeyR') replay.click();
+  if (e.key === 'Escape') {
+    if (!$('source').hidden) $('codeBtn').click();
+    zoom(false);
+  }
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+    e.preventDefault();
+    $('play').click();
+  }
+};
 phone.onchange = () => draw(false);
 show(0);
-
-
-
-
-
-
 </script></html>
