@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как устроен анализатор телеметрии · Rust 3.6</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
+
+main{max-width:990px;min-height:680px;gap:12px;grid-template-rows:auto 1fr auto auto}
+header{align-items:center}
+h1{font-size:clamp(20px,3.3vw,30px);margin:0}
+select{font:600 15px "Segoe UI",sans-serif;background:#292623;color:#ffbf92;border:1px solid #725039;padding:10px;border-radius:9px}
+#layout{display:grid;grid-template-columns:1fr 1fr;gap:4%;min-height:0}
+#flow{display:flex;flex-direction:column;justify-content:center;gap:21px}
+#flow button{position:relative;flex:1;max-height:84px;justify-content:start;text-align:left;padding:4px 10px;line-height:1.25;font-weight:600}
+#flow svg{width:60px;height:52px;stroke:#382f28;flex:none}
+#flow code{display:block;color:#d5c9bc;font:14px/1.5 Consolas,monospace}
+#flow button[aria-current=step]{border-color:var(--accent);background:#422f23;color:#ffc395}
+#flow button:disabled{opacity:.5}
+#flow button+button:before{content:'↓';position:absolute;top:-24px;left:34px;font-size:18px;color:#ffb481}
+#flow button:nth-child(2):before{content:'↓  ID верный';font-size:14px;top:-20px}
+#flow.invalid button:nth-child(2):before{content:''}
+#flow.invalid button:first-child:after{content:'Неверный ID → return'}
+#flow.invalid button:nth-child(3):before,#flow.invalid button:nth-child(4):before{content:''}
+#flow button:nth-child(3):before{content:'↓  да / нет';font-size:14px;top:-20px}
+#flow button:nth-child(4):before{content:'↓  после цикла';font-size:14px;top:-20px}
+#flow button:nth-child(3):after{content:'↶ ещё пакет';position:absolute;right:4px;top:-20px;color:#a7d6bf;font-size:14px}
+#flow.empty button:nth-child(3):after{content:''}
+#flow.empty button:nth-child(3):before{content:'↓  0 пакетов'}
+#flow button:first-child:after{content:'ошибка → return';position:absolute;right:4px;bottom:-20px;font-size:14px;color:#ffac99}
+aside{align-self:center;min-width:0}
+#board{border:1px solid #63584e;background:#24221f;border-radius:14px;padding:16px}
+#packets{display:grid;gap:6px;margin:10px 0}
+#packets button{display:flex;justify-content:space-between;font:600 15px Consolas,monospace;min-height:36px;padding:7px}
+#packets [aria-current=true]{border-color:var(--accent);background:#483528}
+#packets button[disabled]{opacity:.7}
+#log{color:#b8e7cd;background:#192d28;border-radius:8px;padding:12px;font:clamp(13px,1.7vw,16px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#log.error{color:#ffb5a7;background:#412a26}
+#info{min-height:114px;border-top:1px solid #49433f;padding-top:10px}
+#info p{color:#e2d9cf}
+footer{padding-top:10px;flex-wrap:nowrap}
+#count{font:600 15px Consolas,monospace;color:#ffc395}
+@media(max-width:660px){
+ main{gap:8px;min-height:750px;padding:10px}
+ header{flex-wrap:wrap;gap:6px}
+ header small{display:none}
+ select{width:100%;padding:6px}
+ #layout{grid-template-columns:1fr;grid-template-rows:auto auto;gap:8px;align-content:center}
+ #flow{gap:18px}
+ #flow button{min-height:38px;max-height:46px;padding:1px 5px;font-size:14px}
+ #flow svg{width:36px;height:32px}
+ #flow button span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:5px}
+ #flow code{font-size:12px}
+ #flow button+button:before{left:12px;top:-19px;font-size:13px}
+ #flow button:nth-child(3):after{top:-18px;font-size:13px}
+ #flow button:first-child:after{bottom:-18px;font-size:13px}
+ #board{padding:6px 8px}
+ #packets{grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0}
+ #packets button{display:block;font-size:13px;padding:4px 1px;min-height:34px}
+ #packets span{display:none}
+ #log{font-size:13px;padding:6px;line-height:1.25}
+ #info{min-height:110px;padding-top:6px}
+ #info p{font-size:14px;line-height:1.32}
+ h2{font-size:17px}
+ footer{padding-top:6px}
+}
+@media(max-width:380px){#flow code{font-size:11px}#flow button{font-size:13px}#flow svg{width:26px}}
+@media(prefers-reduced-motion:no-preference){
+ #flow [aria-current=step] svg{animation:lift .38s ease-out}
+ @keyframes lift{from{transform:translateY(-7px)}}
+}
+</style>
+<main>
+<header><div><small>RUST　/　ПРОЕКТ 3.6　/　main()</small><h1>Анализатор телеметрии</h1></div>
+<select id="example" aria-label="Входные данные">
+<option>Пакет с кодом 503</option><option>Все пакеты в норме</option><option>Перегрев</option>
+<option>Все пакеты отброшены</option><option>Пустой поток</option><option>Неверный ID</option>
+</select></header>
+<div id="layout">
+<section id="flow" aria-label="Пять этапов проекта"></section>
+<aside><div id="board">
+<small id="device"></small>
+<div id="packets" aria-label="Пакеты: код и температура"></div>
+<div id="log" aria-live="polite"></div>
+</div></aside>
+</div>
+<section id="info" aria-live="polite"><small id="stage"></small><h2 id="caption"></h2><p id="explanation"></p></section>
+<footer><button id="auto">▶ Авто</button><span id="count"></span>
+<nav><button id="prev">Назад</button><button id="forward">Далее →</button></nav></footer>
+</main>
+<script>
+const A = .90, B = .49, pos = (x, y, z = 0) => [(x - y) * A, (x + y) * B - z];
+const g = (x, y, s, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const poly = (v, c, w = 1.2) => `<polygon points="${v.join(' ')}" fill="${c}" stroke-width="${w}"/>`;
+const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" ${extra}/>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txt = (x, y, str, size = 18, t = '', style = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="bold" transform="${t || 'translate(0 0)'}" ${style}>${esc(str)}</text>`;
+const fitSize = (text, maxW, baseSize, factor = .58) => Math.min(baseSize, maxW / Math.max(Array.from(String(text)).length * factor, 1));
+const faceTop = 'matrix(.9 -.49 .9 .49 0 0)', front = 'matrix(.9 .49 0 1 0 0)', side = 'matrix(.9 -.49 0 1 0 0)';
+const cream = ['#f0e2d4', '#d4c0af', '#e3d3c7'], ivory = ['#fff5e8', '#e5d6c6', '#f3e5d5'], copper = ['#f9b083', '#c87950', '#e68c5c'], metal = ['#aaa39a', '#756f6b', '#8b837b'], mint = ['#a7c7b5', '#638578', '#7a9e8e'], ink = ['#534f4b', '#353330', '#403c38'];
+function box(x, y, z, w, d, h, col, lw = 1.2) {
+  const a = pos(x, y, z + h), b = pos(x + w, y, z + h), c = pos(x + w, y + d, z + h), e = pos(x, y + d, z + h), down = p => [p[0], p[1] + h];
+  return poly([e, c, down(c), down(e)], col[1], lw) + poly([c, b, down(b), down(c)], col[2], lw) + poly([a, b, c, e], col[0], lw);
+}
+
+const $ = id => document.getElementById(id);
+const samples = [
+  [120003, [[200,78],[503,99],[200,72],[200,75]]],
+  [482194, [[200,50],[200,53],[200,62]]],
+  [11, [[200,92],[500,40],[200,88]]],
+  [0, [[500,50],[200,200]]],
+  [11, []],
+  [482195, [[200,50],[200,60]]]
+];
+const blocks = [
+  ['Проверка ID','is_valid_device_id'],
+  ['Один пакет','is_packet_valid'],
+  ['Статистика','for _ in 0..total'],
+  ['Статус узла','calc_health_grade'],
+  ['Отчёт','print_report']
+];
+let frames, cursor, timer;
+function trace(id, packets) {
+  const list = [];
+  const push = (stage,title,description,log,packet=-1) => list.push({stage,title,description,log,packet});
+  const digits = String(id).padStart(6,'0');
+  const body = digits.slice(0,5).split('').map(Number);
+  const sum = body.reduce((a,b)=>a+b,0);
+  const valid = sum%10 === id%10;
+  const check = `expected_check_digit складывает первые пять цифр: ${body.join(' + ')} = ${sum}. Остаток от деления на 10 равен ${sum%10}.`;
+  push(1,'Как main() проверяет ID?',check,
+    `ID: ${digits}\nЖдём ${sum%10} на конце, получили ${id%10}.`);
+  if (!valid) {
+    push(1,'Ранний выход из main()', 'Контрольная цифра не совпала. Программа печатает ошибку и выполняет return. До чтения числа пакетов дело не доходит.',
+      `Узел: #${digits} | ОШИБКА: неверная контрольная цифра ID`);
+    return list;
+  }
+  const total = packets.length;
+  let ok=0, sumTemp=0, max=0, streak=0, longest=0;
+  function stats() {
+    return `Принято: ${ok} из ${total} · Серия сбоев: ${streak}\nСумма: ${sumTemp} · Максимум: ${ok ? max+' °C' : '—'}\nМакс. серия сбоев: ${longest}`;
+  }
+  if (!total) push(3,'Цикл пропускаем','ID верный, но total равен нулю. Проверять нечего. Среднюю температуру задаём равной 0.0, чтобы не делить на ноль.',stats());
+  packets.forEach(([code,temp],i)=>{
+    const passCode = code>=200 && code<500;
+    const pass = passCode && temp>=-40 && temp<=125;
+    const reason = !passCode ? `Код ${code} вне диапазона 200…499.` : !pass ? `${temp} °C вне диапазона от −40 до 125 °C.` : `Код ${code} и температура ${temp} °C в допустимых пределах.`;
+    push(2,`Пакет ${i+1} из ${total}: ${pass?'принимаем':'отбрасываем'}`,
+      `Внутри цикла main() вызывает is_packet_valid. ${reason} Функция возвращает ${pass}.`,
+      `is_packet_valid(${code}, ${temp}) → ${pass}\n${stats()}`, i);
+    if (pass) {
+      ok++; sumTemp+=temp; max=ok===1 ? temp : Math.max(max,temp); streak=0;
+    } else {
+      streak++; longest=Math.max(longest,streak);
+    }
+    push(3,pass?'Обновляем статистику':'Учитываем сбой',
+      (pass?`Прибавляем ${temp} к сумме, проверяем максимум и обнуляем текущую серию сбоев.`:`Увеличиваем серию сбоев. Температура ${temp} °C не попадёт в сумму и максимум.`)
+      +(i+1<total?' Возвращаемся к проверке следующего пакета.':' Цикл завершён.'),stats(),i);
+  });
+  const [grade,why] = !ok ? ['N','Нет ни одного подходящего пакета.']
+    : max>=90 ? ['C',`Максимум ${max} °C достиг критического порога 90 °C.`]
+    : longest>=3 ? ['C','Подряд пришли как минимум три битых пакета.']
+    : ok*100<total*70 ? ['C','Проверку прошли меньше 70% пакетов.']
+    : max>=75 || ok<total ? ['W','Есть сбой или температура достигла 75 °C. Критических условий нет.']
+    : ['O','Все пакеты прошли проверку, температура ниже 75 °C.'];
+  const avg = (ok ? sumTemp/ok : 0).toFixed(1);
+  push(4,`Статус узла: [${grade}]`, `Проверяем условия по порядку: N → C → W → O. ${why}`,
+    `${stats()}\ncalc_health_grade(${ok}, ${total}, ${max}, ${longest}) → '${grade}'`);
+  push(5,'main() передаёт результаты в print_report',
+    ok ? `Средняя температура: ${sumTemp} / ${ok} = ${avg} °C. Для расчёта берём только принятые пакеты. В отчёте видно и общее число пакетов.` : 'Без подходящих пакетов среднее и максимум в отчёте равны нулю. Статус N показывает, что измерений нет.',
+    `Узел: #${digits} | Статус: [${grade}]\nПакетов: ${ok}/${total} (валидных)\nМакс. серия сбоев: ${longest}\nТемпература: средн. ${avg} C, макс. ${max} C`);
+  return list;
+}
+function stop() {
+  clearInterval(timer); timer=null;
+  $('auto').textContent='▶ Авто';
+}
+function show(i,auto=false) {
+  if (i<0 || i>=frames.length) return;
+  if (!auto || i===frames.length-1) stop();
+  cursor=i;
+  const f=frames[i];
+  const error=frames.at(-1).stage===1;
+  $('log').classList.toggle('error',error && i===1);
+  $('log').textContent=f.log;
+  $('stage').textContent=`main()　/　ЭТАП ${f.stage} ИЗ 5`;
+  $('caption').textContent=f.title;
+  $('explanation').textContent=f.description;
+  $('count').textContent=`${i+1} / ${frames.length}`;
+  $('prev').disabled=i===0;
+  $('forward').textContent=i===frames.length-1?'Сначала':'Далее →';
+  [...$('flow').children].forEach((b,j)=>{
+    const active=f.stage===j+1;
+    b.setAttribute('aria-current',active?'step':'false');
+    const color=active ? copper : f.stage>j+1 && !b.disabled ? mint : metal;
+    b.querySelector('svg').innerHTML=box(-17,-17,-6,34,34,6,cream)+box(-13,-13,0,26,26,9,color)+box(-10,-10,9,20,20,3,ivory);
+  });
+  [...$('packets').children].forEach((b,j)=>b.setAttribute('aria-current',String(f.packet===j)));
+}
+function load() {
+  const [id,packets]=samples[$('example').selectedIndex];
+  frames=trace(id,packets);
+  const invalid=frames.at(-1).stage===1;
+  $('device').textContent=`УЗЕЛ #${String(id).padStart(6,'0')} · ${invalid?'ПАКЕТЫ НЕ ЧИТАЕМ':'ПАКЕТОВ: '+packets.length}`;
+  $('flow').classList.toggle('empty',!packets.length || invalid);
+  $('flow').classList.toggle('invalid',invalid);
+  $('flow').replaceChildren(...blocks.map(([name,fn],j)=>{
+    const b=document.createElement('button');
+    b.innerHTML=`<svg viewBox="-34 -32 68 58" aria-hidden="true"></svg><span>${j+1}. ${name}<code>${fn}</code></span>`;
+    const target=frames.findIndex(f=>f.stage===j+1);
+    b.disabled=target<0;
+    b.onclick=()=>{
+      const packet=frames[cursor].packet;
+      const same=frames.findIndex(f=>f.stage===j+1 && f.packet===packet);
+      show(same>=0?same:target);
+    };
+    return b;
+  }));
+  $('packets').replaceChildren(...packets.map(([code,temp],j)=>{
+    const b=document.createElement('button');
+    b.innerHTML=`<span>Пакет ${j+1}</span>${code} · ${temp}°`;
+    b.setAttribute('aria-label',`Пакет ${j+1}: код ${code}, ${temp} °C`);
+    const target=frames.findIndex(f=>f.packet===j);
+    b.disabled=target<0;
+    b.onclick=()=>show(target);
+    return b;
+  }));
+  show(0);
+}
+$('example').onchange=load;
+$('prev').onclick=()=>show(cursor-1);
+$('forward').onclick=()=>show((cursor+1)%frames.length);
+$('auto').onclick=()=>{
+  if(timer)return stop();
+  if(cursor===frames.length-1)show(0);
+  $('auto').textContent='Ⅱ Пауза';
+  timer=setInterval(()=>show(cursor+1,true),6000);
+};
+document.onkeydown=e=>{
+  if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight')show(cursor+1);
+  if(e.key==='ArrowLeft')show(cursor-1);
+};
+load();
+</script>
+</html>

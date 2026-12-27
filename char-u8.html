@@ -631,6 +631,7 @@ function drawFunctions(animate) {
   }
 }
 function draw(animate) {
+  if (LESSON.id === 'reference') return drawReference(animate);
   if (PMODE) return drawPipe(animate);
   if (OVMODE) return drawOverflow(animate);
   if (CHMODE) return drawCharU8(animate);

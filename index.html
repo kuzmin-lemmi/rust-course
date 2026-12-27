@@ -1,34 +1,6 @@
-﻿<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Интерактивные схемы — Курс Rust</title>
-  <style>
-    body{margin:0;padding:40px 24px;background:#191817;color:#f6f1e9;font:16px/1.6 "Segoe UI",Arial,sans-serif}
-    main{max-width:720px;margin:auto}
-    h1{font-size:28px;margin:0 0 8px}
-    p{color:#c9c4bd;margin:0 0 24px}
-    a{color:#ffac79;text-decoration:none;font-weight:600}
-    a:hover{text-decoration:underline}
-    ul{padding:0;list-style:none;display:grid;gap:12px}
-    li{background:#24221f;border:1px solid #423d37;border-radius:12px;padding:16px 20px}
-    small{display:block;color:#a8a096;font-size:13px;margin-top:4px}
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Интерактивные схемы · Курс Rust</h1>
-    <p>Наглядные пошаговые визуализации для курса «Rust с нуля» на Stepik.</p>
-    <ul>
-      <li><a href="compile.html">Как Rust запускает программу?</a><small>Урок 2.1 · Компиляция rustc, ошибка E0423, сборка и запуск</small></li>
-      <li><a href="variables.html">Переменные в стеке: let и let mut</a><small>Урок 2.2 · Один кадр стека, 4-байтовые ячейки и перезапись</small></li>
-      <li><a href="shadowing.html">let mut против затенения в стеке</a><small>Урок 2.2 · Таблица имён rustc и реальные ячейки в стеке</small></li>
-      <li><a href="overflow.html">Переполнение u8: 1 байт (0–255)</a><small>Урок 2.3 · debug-паника, wrapping_add и saturating_add</small></li>
-      <li><a href="char-u8.html">u8 (1 байт) против char (4 байта)</a><small>Урок 2.4 · Размер в стеке и длина в UTF-8</small></li>
-      <li><a href="scope.html">Вложенный блок и область видимости</a><small>Урок 3.1 · Внутреннее затенение и изменение внешней mut-переменной</small></li>
-      <li><a href="functions.html">Вызов функции и кадры стека</a><small>Урок 3.4 · Копирование параметров, возврат результата и освобождение кадра</small></li>
-    </ul>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust · Интерактивные примеры</title>
+<style>body{margin:0 auto;max-width:920px;background:#302e2b}select{width:100%;padding:12px;font:16px system-ui}iframe{width:100%;border:none;display:block}</style>
+<select aria-label="Выбери пример" onchange="document.querySelector('iframe').src=this.value"><option value="compile.html">Как Rust запускает программу?</option><option value="variables.html">Переменные в стеке: let и let mut</option><option value="shadowing.html">let mut против затенения в стеке</option><option value="overflow.html">Переполнение u8: 1 байт (0–255)</option><option value="char-u8.html">u8 (1 байт) против char (4 байта)</option><option value="scope.html">Вложенный блок и область видимости</option><option value="functions.html">Вызов функции и кадры стека</option><option value="reference.html">Как ссылка меняет счёт</option><option value="telemetry.html">3.6 · Анализатор телеметрии</option></select>
+<iframe title="Разбор по шагам" src="compile.html" height="760"></iframe></html>
