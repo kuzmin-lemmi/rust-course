@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Умный лифт · Rust 6.5</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
+
+[hidden]{display:none!important}
+body{--mono:Consolas,monospace;--ok:#9fe2bf;--danger:#ff9a8d;--line:#4a443e;--muted:#c6bdb4}
+main{max-width:1010px;height:auto;min-height:100dvh;grid-template-rows:auto minmax(385px,1fr) auto;gap:12px;padding:16px 18px}
+h1{margin:0;font-size:clamp(22px,3.6vw,31px)}
+small{margin-bottom:4px;font-size:11px}
+button,select{font-size:14px;min-height:35px;padding:6px 10px;border-radius:8px;font-weight:600}
+select,input,textarea{background:#252320;color:#f7e7d9;border:1px solid #67584d;border-radius:8px;padding:6px;font-family:inherit}
+select{cursor:pointer;min-width:0}
+button,select{touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffd6ac;outline-offset:2px}
+button[aria-pressed=true],.primary{border-color:#f4aa77;background:#573925;color:#ffd0a9}
+header{align-items:center}
+#tabs{display:flex;padding:3px;gap:3px;background:#242220;border:1px solid #403d38;border-radius:11px}
+#tabs button:not([aria-pressed=true]){background:transparent;border-color:transparent;color:#dbcfc2}
+#tabs button:hover{color:#fff}
+#desk{display:grid;grid-template-columns:38% minmax(0,1fr);gap:18px;min-width:0}
+#building{position:relative;isolation:isolate;min-height:410px;overflow:hidden;border-radius:16px;background:#201e1c;border:1px solid #383532;--unit:1}
+#building:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(27deg,transparent 0 22px,#dab59412 22px 23px),repeating-linear-gradient(-27deg,transparent 0 22px,#dab59412 22px 23px)}
+#tower{position:absolute;top:11%;bottom:10%;left:27%;width:48%;transform:skewY(9deg);background:#605952;border:2px solid #312c27;box-shadow:4px 13px 15px #0007}
+#side,#roof{position:absolute;pointer-events:none;box-sizing:border-box;border:1px solid #443930}
+#side{height:calc(100% + 3px);width:29%;top:-2px;left:100%;transform:skewY(-30deg);transform-origin:top left;background:repeating-linear-gradient(to top,#8b796a 0 2%,#625a53 2% 5.3%,#afa08e 5.3% 8.33333%)}
+#roof{left:0;bottom:100%;height:calc(100% + 3px);width:100%;transform-origin:left bottom;transform:matrix(1,0,-.29,.1674,0,0);background:#efdecb}
+/* The roof has the same depth as the side, independent of the building's height. */
+#roof{height:auto;aspect-ratio:1}
+#roof:before{content:'';position:absolute;inset:15% 17%;background:repeating-linear-gradient(90deg,#ab9b89 0 5%,#69615a 5% 8%);border:5px solid #847362;box-shadow:0 -7px #ffeedb}
+#shaft{position:absolute;left:7%;width:55%;inset-block:0;background:linear-gradient(90deg,#473f39 6%,#917f6f 6% 9%,#302e2b 9% 91%,#917f6f 91% 94%,#473f39 94%);box-shadow:0 0 0 3px #dbc9b6;overflow:hidden}
+#shaft:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0 calc(100% / 12 - 2px),#a393803d calc(100% / 12 - 2px) calc(100% / 12))}
+#windows{position:absolute;right:0;width:35%;inset-block:0;display:grid;grid-template-rows:repeat(12,1fr);background:#d5c3ad}
+.landing{margin:3px 10%;border:2px solid #8e8072;background:linear-gradient(90deg,#484846 46%,#a59583 46% 54%,#484846 54%);box-shadow:0 2px #f6e4d3}
+.landing.here{background:#fbb07d}
+.landing.goal{background:#97d6b7}
+#rope{position:absolute;height:1200%;bottom:100%;width:16%;left:42%;border-inline:2px solid #cbb7a2}
+#restart{display:flex}
+#car{position:absolute;bottom:0;height:calc(100% / 12);width:94%;left:3%;transition:transform var(--duration,1s) cubic-bezier(.34,.04,.25,1);z-index:2}
+#cabin{position:absolute;inset:0;background:#41362c;border:3px solid #ffa568;box-shadow:0 0 0 1px #3c2c24,0 2px 4px #0008;overflow:hidden}
+#cabin:before,#cabin:after{content:'';position:absolute;top:0;bottom:0;width:49%;background:linear-gradient(90deg,#d58a57,#ffe0c3 45%,#e6ab7e);transition:transform .36s}
+#cabin:before{left:0}
+#cabin:after{right:0}
+#car.open #cabin:before{transform:translateX(-90%)}
+#car.open #cabin:after{transform:translateX(90%)}
+#car.open #cabin{background:#81bda4}
+#building.emergency #cabin{border-color:#ff695c}
+#building.emergency #tower{box-shadow:0 0 0 3px #f3796d}
+#levels{position:absolute;top:11%;bottom:10%;width:22%;left:2%;display:grid;grid-template-rows:repeat(12,1fr)}
+#levels button{background:transparent;min-height:0;line-height:1;padding:0;font:600 15px var(--mono);border:none;color:#cabeb1;border-radius:6px;display:flex;gap:4px}
+#levels button:after{content:'';width:9px;border-top:1px solid #786a5e}
+#levels button.here{background:#573925;color:#ffc295}
+#levels button.goal{background:#224639;color:var(--ok)}
+#levels button:hover{outline:1px solid var(--accent)}
+#indicator{position:absolute;left:7%;top:3%;font:700 16px var(--mono);color:#ffb481}
+.emergency #indicator{color:var(--danger)}
+#panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+#model{display:grid;grid-template-columns:1fr 1.2fr 1.7fr;gap:6px}
+#model div{background:#282522;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+#model span{display:block;color:var(--muted);font:14px var(--mono)}
+#model b{color:var(--ok);font:600 clamp(16px,2vw,21px)/1.3 var(--mono)}
+#model #floor{color:#ffb481}
+#model #mode.alert{color:var(--danger)}
+#panelTitle{font-size:13px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+#pad{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#pad button{font:600 17px var(--mono);min-height:32px;padding:3px}
+#manual,#player,#commands{display:grid;gap:7px}
+#commands{grid-template-columns:1fr 1fr;gap:5px}
+#stop{color:var(--danger);background:#392521;border-color:#8b493f}
+#reset{color:var(--ok)}
+#message{border-left:3px solid var(--accent);background:#272420;padding:10px 12px;border-radius:5px;min-height:90px}
+#message[data-outcome=no]{border-color:var(--danger)}
+#message[data-outcome=yes]{border-color:var(--ok)}
+#event{font:600 15px var(--mono);color:var(--accent);overflow-wrap:anywhere}
+#message[data-outcome=no] #event{color:var(--danger)}
+#message[data-outcome=yes] #event{color:var(--ok)}
+#reason{font-size:15px;margin-top:4px;color:#e9dfd4;line-height:1.35}
+#player{min-width:0}
+#timeline{font:15px/1.8 var(--mono);overflow:auto;height:94px;scrollbar-width:thin;overflow-wrap:anywhere}
+#timeline button{display:inline-block;font:inherit;margin:2px;padding:2px 6px;min-height:0}
+#timeline .past{color:var(--ok)}
+#timeline .failed{color:var(--danger)}
+#playerBar{display:flex;gap:5px}
+#playerBar>*{flex:1;padding:5px;min-width:0}
+#progress{accent-color:var(--accent);width:100%;margin:0}
+#bottom{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+#logHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#counts{display:flex;gap:14px;font-size:14px;color:#d8cdc0}
+#counts b{font:600 16px var(--mono)}
+#applied{color:var(--ok)}
+#rejected{color:var(--danger)}
+#history{height:80px;overflow-y:auto;scrollbar-width:thin;margin:6px 0;font-size:14px}
+#history button{width:100%;display:grid;grid-template-columns:36px 125px 1fr;align-items:start;justify-items:start;gap:4px;padding:4px 6px;border:none;border-radius:4px;line-height:1.25;text-align:left;min-height:25px;color:#ddd2c6;background:transparent;font-weight:500}
+#history button:nth-child(odd){background:#252320}
+#history button:hover{background:#3b342c}
+#history button code{color:var(--ok);font:600 14px var(--mono)}
+#history button.bad code{color:var(--danger)}
+#history .focus{outline:1px solid #bb8d6d;outline-offset:-1px}
+#history p{padding:8px}
+#summary{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#1c3029;color:#b4ecd2;font:14px/1.4 var(--mono);padding:7px 10px;border-radius:7px}
+dialog{max-height:94dvh;overflow:auto;padding:18px;width:min(540px,96vw)}
+dialog label{display:block;margin:12px 0 4px}
+dialog input,dialog textarea{font:16px/1.4 var(--mono);width:100%}
+dialog textarea{resize:vertical}
+#problem{color:var(--danger);overflow-wrap:anywhere}
+dialog .row{margin-top:12px}
+@media(max-width:760px){
+ main{padding:12px;gap:9px}
+ #desk{gap:10px;grid-template-columns:34% minmax(0,1fr)}
+ #tabs button,#panel button,select{padding:5px;font-size:13px}
+ #model div{padding:6px}
+ #panel{gap:7px}
+ #history{height:70px}
+ #reason{font-size:14px}
+ #counts{gap:9px}
+}
+@media(max-width:590px){
+ main{padding:9px 8px;gap:7px;grid-template-rows:auto minmax(350px,1fr) auto}
+ header{display:grid;gap:6px;grid-template-columns:1fr}
+ header>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}
+ h1{font-size:21px}
+ small{font-size:10px;margin:0;letter-spacing:1px}
+ #tabs{padding:2px}
+ #tabs button{flex:1;min-height:30px;white-space:nowrap}
+ #desk{grid-template-columns:30% minmax(0,1fr);gap:7px}
+ #building{min-height:355px;border-radius:9px}
+ #tower,#levels{top:8%;bottom:5%}
+ #tower{width:53%;left:29%}
+ #levels{width:25%}
+ #levels button{font-size:13px}
+ #levels button:after{display:none}
+ #indicator{top:1%;font-size:12px}
+ #cabin{border-width:2px}
+ .landing{border-width:1px}
+ #model{gap:3px;grid-template-columns:1fr 1.25fr 1.85fr}
+ #model div{padding:5px 3px}
+ #model span{font-size:11px}
+ #model b{font-size:13px}
+ #mode{overflow-wrap:anywhere}
+ #panelTitle{font-size:12px;letter-spacing:0;margin-bottom:4px}
+ #pad{grid-template-columns:repeat(4,1fr);gap:3px}
+ #manual,#actions,#commands,#player{gap:4px}
+ #panel button,#panel select{min-height:31px;font-size:12px;padding:4px 2px}
+ #panel #pad button{font-size:15px;min-height:28px}
+ #message{padding:6px;min-height:97px}
+ #event{font-size:12px}
+ #reason{font-size:13px;line-height:1.25}
+ #bottom{padding-top:6px}
+ #counts{font-size:12px;gap:7px;line-height:1.15}
+ #counts b{font-size:14px;display:block}
+ #logHead button{font-size:12px;min-height:32px;padding:3px 6px}
+ #history{height:63px;margin:5px 0;font-size:12px}
+ #history button{grid-template-columns:22px 91px 1fr;padding:4px 2px;gap:3px}
+ #history button code{font-size:12px}
+ #summary{font-size:12px;padding:5px 6px}
+ #timeline{height:128px}
+ #playerBar{display:grid;grid-template-columns:1fr 1fr}
+}
+main{grid-template-rows:auto auto 1fr auto;gap:9px}
+#brief{padding:10px 14px;background:#33291f;border:1px solid #684830;border-radius:12px}
+#brief strong{color:#ffbd89;font-size:18px}
+#brief p{color:#f4e8d9}
+#brief small{display:inline;margin-right:10px}
+#building{min-height:380px}
+#tower{left:42%;width:43%;top:10%;bottom:6%}
+#levels{width:22%;top:10%;bottom:6%}
+#levels button{font-size:16px;opacity:1}
+#levels button:after{width:7px;height:7px;border:1px solid;border-radius:50%}
+#levels button:disabled:not(.goal,.here){opacity:.55}
+#indicator{top:2%;font-size:15px}
+#platforms{position:absolute;left:24%;width:19%;top:10%;bottom:6%;background:repeating-linear-gradient(to top,#ab9886 0 2px,#423a32 2px 5px,transparent 5px calc(100% / 12))}
+#person{position:absolute;left:34%;top:10%;height:7%;width:26px;transform:translate(-50%,700%);transition:transform .55s,left .55s,opacity .25s;pointer-events:none;filter:drop-shadow(0 1px 2px #111)}
+#person.inside{left:57%}
+#building:not(.lesson) #person{display:none}
+#model{grid-template-columns:.8fr 1.2fr 1.5fr .8fr}
+#model b{font-size:16px;display:block}
+#model div{padding:7px}
+#model code{font:13px var(--mono);color:#cfc4b9}
+#model .changed,#model .changed b{color:#ffbf91;border-color:#bb8059}
+#manual{background:linear-gradient(115deg,#393632,#272421);border:1px solid #62584d;border-radius:14px;padding:10px;box-shadow:0 4px #171513}
+#pad{grid-template-columns:repeat(3,1fr)}
+#pad button{border-radius:18px;background:#211f1e;border:1px solid #73685e;box-shadow:0 2px #151413;min-height:30px}
+#pad button:hover:enabled{background:#634327}
+#pad button.goal{color:var(--ok);border-color:var(--ok)}
+#panelTitle{display:flex;justify-content:space-between}
+#display{color:#ffbf8f;font:600 15px var(--mono)}
+#arrived{color:#ffc69e}
+#desk button.guide{background:#ffb577;color:#321c0c;position:relative;z-index:3;border-color:#ffe6ce;box-shadow:0 0 0 3px #ffad7580;animation:guide 1.6s infinite}
+@keyframes guide{50%{box-shadow:0 0 0 5px #ffad7538}}
+#message{min-height:78px}
+#continue{margin-top:6px;width:100%;background:#ffb577;color:#321c0c}
+#bottom{padding-top:6px}
+#inspect{display:flex;gap:6px;margin-top:5px}
+#inspect button{flex:1;color:#ffccaa;min-height:32px;padding:4px}
+#history{height:auto;max-height:56dvh}
+#details h2{margin-bottom:12px}
+#details table{width:100%;text-align:left;font:16px/1.9 var(--mono);margin:10px 0}
+#details td:last-child{color:var(--ok)}
+#details tr.changed td:last-child{color:#ffb577;font-weight:bold}
+#checks{margin:10px 0}
+#checks div{color:var(--ok)}
+#checks .fail{color:var(--danger)}
+#dismiss{margin:14px 0 0 auto}
+#history button:disabled{opacity:1;cursor:default}
+#manual button:disabled{opacity:.53}
+#reason{overflow-wrap:anywhere}
+#model code{display:block}
+#brief p{line-height:1.3}
+#details code{overflow-wrap:anywhere}
+#levels button:disabled{outline:none}
+@media(min-width:681px){
+ main{padding-block:10px;gap:7px}
+ #panel{gap:7px}
+ #manual{gap:5px;padding:8px}
+ #message{padding:7px 10px}
+ #brief{padding-block:8px}
+ #pad button{min-height:29px}
+ #manual button{min-height:32px}
+ #reason{font-size:14px}
+ #panelTitle{margin-bottom:4px}
+}
+@media(max-width:820px){
+ #tabs button{font-size:13px;padding:5px}
+ #model b{font-size:14px}
+ #model div{padding:5px 3px}
+ #model code{font-size:12px}
+ #manual{padding:7px}
+ #reason{font-size:14px}
+}
+@media(max-width:680px){
+ main{padding:7px;gap:6px}
+ header{display:grid;grid-template-columns:1fr;gap:4px}
+ header>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}
+ h1{font-size:20px}
+ #tabs button{flex:1;min-height:29px;padding:3px;font-size:12px;white-space:nowrap}
+ #brief{padding:6px 8px;line-height:1.25}
+ #brief strong{font-size:15px}
+ #brief p{font-size:14px;margin-top:3px}
+ #brief small{font-size:10px;letter-spacing:0}
+ #desk{grid-template-columns:32% minmax(0,1fr);gap:6px}
+ #panel{gap:6px}
+ #building{min-height:350px}
+ #levels{width:26%}
+ #levels button{font-size:14px}
+ #levels button:after{display:none}
+ #person{width:18px}
+ #model{grid-template-columns:1fr 1fr;gap:3px}
+ #model div{display:flex;align-items:center;justify-content:space-between;padding:3px;gap:2px;flex-wrap:wrap}
+ #model span,#model code{font-size:11px}
+ #model b{font-size:12px}
+ #model code{display:none}
+ #model div:nth-child(3){grid-column:1/-1;grid-row:2}
+ #model div:nth-child(1){grid-column:1;grid-row:1}
+ #model div:nth-child(2){grid-column:1/-1;grid-row:3}
+ #model div:nth-child(3) code,#model div:nth-child(2) code{display:inline}
+ #manual{padding:6px;gap:5px}
+ #panelTitle{font-size:11px;letter-spacing:0}
+ #display{font-size:12px}
+ #pad{gap:4px}
+ #panel #pad button{min-height:28px;padding:1px}
+ #panel #commands button{min-height:31px;padding:3px;font-size:12px;line-height:1.1}
+ #message{padding:5px;min-height:0}
+ #event,#reason{font-size:12px;line-height:1.25}
+ #panel #continue{min-height:29px;margin-top:4px}
+ #inspect button{font-size:12px;min-height:30px}
+}
+@media(max-width:400px){
+ #tabs button{padding:2px}
+ #tabs{gap:0}
+ #model div:nth-child(3) code,#model div:nth-child(2) code{display:none}
+ #counts{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<main>
+<header><div><small>RUST / ПРОЕКТ 6.5</small><h1>Умный лифт</h1></div>
+<div id="tabs" role="group" aria-label="Режим работы">
+<button id="guide">Обучение</button><button id="free">Свободный режим</button><button id="journal">Журнал</button>
+</div></header>
+<section id="brief" aria-live="polite"><small id="stepNo"></small><strong id="task"></strong><p id="hint"></p></section>
+<div id="desk">
+<section id="building" aria-label="Шахта лифта и кнопки вызова">
+<div id="platforms"></div>
+<div id="tower" aria-hidden="true"><div id="side"></div><div id="roof"></div><div id="windows"></div>
+<div id="shaft"><div id="car"><div id="rope"></div><div id="cabin"></div></div></div></div>
+<svg id="person" viewBox="0 0 22 36" aria-label="Пассажир">
+<path d="M8 21L7 33M14 21L16 33" stroke="#cbe5ff" stroke-width="5" stroke-linecap="round"/>
+<rect x="4" y="11" width="14" height="14" rx="5" fill="#64ddc3" stroke="#163e37"/>
+<circle cx="11" cy="6.5" r="5.5" fill="#ffd3ae"/><path d="M5 6Q5 -1 12 1Q17 1 17 5L10 4Z" fill="#dd7540"/>
+<rect x="15" y="18" width="7" height="10" rx="2" fill="#ffb269"/>
+</svg>
+<div id="levels"></div><div id="indicator"></div>
+</section>
+<div id="panel">
+<div id="model" aria-label="ElevatorState">
+<div><span>Этаж</span><b id="floor"></b><code>floor</code></div>
+<div><span>Двери</span><b id="doors"></b><code id="doorCode"></code></div>
+<div><span>Режим</span><b id="mode"></b><code id="modeCode"></code></div>
+<div><span>Цель</span><b id="target"></b><code>target</code></div>
+</div>
+<div id="manual">
+<div><div id="panelTitle">Панель кабины <b id="display"></b></div><div id="pad"></div></div>
+<button id="arrived">Подтвердить прибытие</button>
+<div id="commands">
+<button id="openDoors">Открыть двери</button><button id="closeDoors">Закрыть двери</button>
+<button id="stop">Аварийный стоп</button><button id="reset">Сбросить аварию</button>
+</div>
+</div>
+<div id="player" hidden>
+<button id="edit">Вставить журнал</button>
+<div id="timeline" aria-label="Команды журнала"></div>
+<input id="progress" type="range" min="0" value="0" aria-label="Перейти к событию">
+<div id="playerBar">
+<button id="prev">Назад</button><button id="play" class="primary">▶ Авто</button>
+<button id="next">Далее</button>
+<select id="speed" aria-label="Скорость"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div></div>
+<section id="message" aria-live="polite"><div id="event"></div><p id="reason"></p><button id="continue" hidden>Далее →</button></section>
+</div></div>
+<section id="bottom">
+<div id="logHead"><div id="counts"><span>Принято <b id="applied"></b></span><span>Отклонено <b id="rejected"></b></span><span>Поездки <b id="trips"></b></span></div>
+<button id="restart">↺ Сначала</button></div>
+<div id="inspect"><button id="rustBtn">Что в Rust?</button><button id="historyBtn">История</button><button id="outputBtn">Вывод</button></div>
+</section>
+</main>
+<dialog id="details" aria-labelledby="detailTitle">
+<h2 id="detailTitle"></h2>
+<div id="rust"><code id="rustEvent"></code><table><thead><tr><th>Поле</th><th>Было</th><th>Стало</th></tr></thead><tbody id="diff"></tbody></table>
+<p>Цель target хранится внутри Moving. У Idle и Emergency этого поля нет.</p>
+<div id="checks"></div><p id="explain"></p></div>
+<div id="history" aria-label="История событий"></div>
+<output id="summary"></output>
+<button id="dismiss">Закрыть</button></dialog>
+<dialog id="editor" aria-labelledby="editorTitle"><form id="form">
+<h2 id="editorTitle">Журнал событий</h2>
+<p>Вставь ввод из задачи целиком или только команды. Без стартового этажа лифт начнёт с первого.</p>
+<label for="input">Этаж и команды</label>
+<textarea id="input" rows="6" spellcheck="false"></textarea>
+<p>CALL 5, BTN 8, ARRIVED, OPEN_DOORS, CLOSE_DOORS, STOP, RESET. В финальной задаче 8 событий. Здесь можно проверить от 1 до 256.</p>
+<p id="problem" role="alert"></p>
+<div class="row"><button type="button" id="cancel">Отмена</button><button class="primary">Загрузить</button></div>
+</form></dialog>
+<script type="module">
+// События и ограничения из итоговой задачи 6.5. Время анимации не влияет на состояние.
+export const route='1 CALL 5 ARRIVED OPEN_DOORS BTN 8 CLOSE_DOORS BTN 8 ARRIVED OPEN_DOORS';
+export const variants = {
+  CALL:'CallFromFloor', BTN:'ButtonPressed', ARRIVED:'Arrived',
+  OPEN_DOORS:'DoorsOpened', CLOSE_DOORS:'DoorsClosed', STOP:'EmergencyStop', RESET:'Reset'
+};
+
+export function parseLog(input, fallback=1) {
+  const tokens=input.trim().toUpperCase().split(/\s+/);
+  const events=[];
+  const integer=s=>/^[+-]?\d+$/.test(s);
+  function floor(s) {
+    if (!integer(s)||Number(s)<-2147483648||Number(s)>2147483647)
+      throw Error('Нужен целый номер этажа в диапазоне i32.');
+    return Number(s);
+  }
+  const start=integer(tokens[0])?floor(tokens.shift()):fallback;
+  if(!tokens[0])throw Error('Введи хотя бы одну команду.');
+  for(let i=0;i<tokens.length;i++){
+    const op=tokens[i];
+    if(!Object.hasOwn(variants,op))throw Error(`Неизвестная команда: ${op.slice(0,30)}.`);
+    if(events.length===256)throw Error('Раздели журнал на части по 256 команд или меньше.');
+    if(op==='CALL'||op==='BTN'){
+      if(!integer(tokens[i+1]))throw Error(`После ${op} нужен номер этажа.`);
+      events.push({op,target:floor(tokens[++i])});
+    }else events.push({op});
+  }
+  return {start,events};
+}
+
+export function initial(start){
+  return {floor:Math.max(1,Math.min(12,start)),doors:'Closed',mode:'Idle',target:null,applied:0,rejected:0,trips:0};
+}
+
+export function apply(state,event){
+  const {op,target}=event;
+  const next={...state};
+  let reason='', accepted=true;
+  function reject(text){accepted=false;reason=text;}
+  if(state.mode==='Emergency'&&op!=='RESET'){
+    reject('Аварийный режим. Контроллер принимает только RESET.');
+  }else if(op==='STOP'){
+    next.mode='Emergency';
+    next.target=null;
+    reason='Аварийная остановка. Этаж и двери не изменились. Для восстановления нажми RESET.';
+  }else if(op==='RESET'){
+    if(state.mode!=='Emergency')reject('RESET работает только в аварийном режиме.');
+    else{
+      next.mode='Idle';next.doors='Closed';
+      reason='Авария сброшена. Двери закрыты, лифт готов к вызову.';
+    }
+  }else if(op==='CALL'||op==='BTN'){
+    if(target<1||target>12)reject('Такого этажа нет. Допустимы этажи от 1 до 12.');
+    else if(target===state.floor)reject('Цель совпадает с текущим значением floor.');
+    else if(state.doors==='Open')reject('Двери открыты. Закрой их и повтори команду.');
+    else if(state.mode!=='Idle')reject('Лифт уже движется. Сначала нужен сигнал ARRIVED.');
+    else{
+      next.mode='Moving';next.target=target;
+      reason=`Цель — этаж ${target}. До сигнала ARRIVED в floor остаётся ${state.floor}.`;
+    }
+  }else if(op==='ARRIVED'){
+    if(state.mode!=='Moving')reject('Кабина не движется. Прибытие засчитывается только в Moving.');
+    else{
+      next.floor=state.target;next.mode='Idle';next.target=null;next.trips++;
+      reason=`Прибытие на этаж ${next.floor} подтверждено. Поездка засчитана, двери ещё закрыты.`;
+    }
+  }else if(op==='OPEN_DOORS'||op==='CLOSE_DOORS'){
+    const open=op==='OPEN_DOORS';
+    const desired=open?'Open':'Closed';
+    if(state.mode!=='Idle')reject('Во время движения управлять дверями нельзя.');
+    else if(state.doors===desired)reject(open?'Двери уже открыты.':'Двери уже закрыты.');
+    else{
+      next.doors=desired;
+      reason=open?'Двери открыты. Пока они открыты, движение запрещено.':'Двери закрыты. Теперь можно выбрать другой этаж.';
+    }
+  }else throw Error('Неизвестное событие');
+  if(accepted)next.applied++;else next.rejected++;
+  return {state:next,accepted,reason,event};
+}
+
+export function modeName(s){
+  return s.mode==='Moving'?`Moving { target: ${s.target} }`:s.mode;
+}
+export function report(s){
+  return `floor=${s.floor} doors=${s.doors} mode=${modeName(s)} | applied=${s.applied} rejected=${s.rejected} trips=${s.trips}`;
+}
+
+const $=id=>document.getElementById(id);
+const sample='1\nCALL 5 ARRIVED OPEN_DOORS CALL 8 CLOSE_DOORS BTN 8 ARRIVED OPEN_DOORS';
+const tasks=[
+  ['Вызови лифт на 5-й этаж','Пассажиру нужно с 5-го этажа на 8-й. Нажми подсвеченную цифру 5 слева от шахты.','Вызов принят. Кабина едет к пассажиру. Этаж пока остаётся первым.'],
+  ['Подтверди прибытие','Представь, что датчик заметил кабину на 5-м этаже. Нажми «Подтвердить прибытие».','Теперь floor равен 5. Цель исчезла, поездка засчитана.'],
+  ['Впусти пассажира','Нажми «Открыть двери» на панели кабины.','Пассажир внутри. Поле doors сменилось с Closed на Open.'],
+  ['Проверь защиту','Двери ещё открыты. Попробуй поехать: нажми 8 на панели кабины.','Лифт остался на месте из-за открытых дверей. Все четыре условия есть в «Что в Rust?».'],
+  ['Закрой двери','Нажми «Закрыть двери», чтобы лифт смог поехать.','Двери закрыты. Теперь все условия для поездки на 8-й этаж выполнены.'],
+  ['Отправь пассажира на 8-й этаж','Снова нажми 8 на панели кабины. Сравни результат с первой попыткой.','Кнопка в кабине отправила ButtonPressed(8). Лифт принял команду.'],
+  ['Подтверди второе прибытие','Нажми «Подтвердить прибытие», чтобы передать сигнал датчика с 8-го этажа.','Этаж изменился с 5 на 8. Лифт остановился, но двери ещё закрыты.'],
+  ['Выпусти пассажира','Нажми «Открыть двери». Посмотри, сколько поездок засчитал диспетчер.','Лифт дважды получил сигнал прибытия: сначала приехал за пассажиром, потом доставил его на 8-й этаж.']
+];
+const names={arrived:'ARRIVED',openDoors:'OPEN_DOORS',closeDoors:'CLOSE_DOORS',stop:'STOP',reset:'RESET'};
+const buttons=(id)=>[...$(id).children];
+function advance(previous,event){
+  const frame=apply(previous.state,event);
+  const s=frame.state;
+  frame.position=s.mode==='Moving'?s.floor+(s.target-s.floor)*.78:
+    s.mode==='Emergency'?previous.position:s.floor;
+  return frame;
+}
+const command=e=>e.op+(e.target===undefined?'':' '+e.target);
+const variant=e=>'Event::'+variants[e.op]+(e.target===undefined?'':`(${e.target})`);
+const outcome=s=>`Этаж ${s.floor} · ${s.doors} · ${modeName(s)}`;
+const session=({start,events})=>{
+  const state=initial(start);
+  const frames=[{state,position:state.floor}];
+  for(const event of events)frames.push(advance(frames.at(-1),event));
+  return {start,frames,index:0};
+};
+const sessions={
+  guide:session(parseLog(route)),
+  free:session({start:1,events:[]}),
+  journal:session(parseLog(sample)),
+};
+let tab='guide', interval=null, prior=null;
+const active=()=>sessions[tab];
+function pause(){
+  clearInterval(interval);
+  interval=null;
+  $('play').textContent='▶ Авто';
+}
+function seek(index,auto=false){
+  if(!auto)pause();
+  const s=active();
+  s.index=Math.min(Math.max(index,0),s.frames.length-1);
+  if(s.index===s.frames.length-1)pause();
+  render();
+}
+function play(){
+  if(interval){pause();return;}
+  const s=active();
+  if(s.index===s.frames.length-1)seek(0);
+  $('play').textContent='Ⅱ Пауза';
+  interval=setInterval(()=>seek(s.index+1,true),2400/Number($('speed').value));
+}
+function send(op,target){
+  if(tab==='guide'){
+    const s=active(),expected=s.frames[s.index+1]?.event;
+    if(s.review||op!==expected?.op||target!==expected.target)return;
+    s.review=true;
+    seek(s.index+1);
+    $('continue').focus({preventScroll:true});
+    return;
+  }
+  if(tab!=='free')return;
+  const s=active();
+  const frame=advance(s.frames[s.index],{op,target});
+  s.frames.length=s.index+1;
+  s.frames.push(frame);
+  seek(s.index+1);
+}
+for(let n=1;n<=12;n++){
+  const pad=document.createElement('button');
+  pad.textContent=n;
+  pad.title=`Ехать на этаж ${n} · BTN ${n}`;
+  pad.setAttribute('aria-label',pad.title);
+  pad.onclick=()=>send('BTN',n);
+  pad.dataset.command='BTN '+n;
+  pad.style.order=-Math.floor((n-1)/3);
+  $('pad').append(pad);
+  const call=document.createElement('button');
+  call.textContent=n;
+  call.title=`Вызвать лифт на этаж ${n}`;
+  call.setAttribute('aria-label',call.title);
+  call.onclick=()=>send('CALL',n);
+  call.dataset.command='CALL '+n;
+  $('levels').prepend(call);
+  const landing=document.createElement('div');
+  landing.className='landing';
+  $('windows').prepend(landing);
+}
+for(const [id,op] of Object.entries(names)){
+  $(id).title=op+' · Event::'+variants[op];
+  $(id).dataset.command=op;
+  $(id).onclick=()=>send(op);
+}
+function moveCar(frame){
+  const s=frame.state;
+  const moving=s.mode==='Moving',alert=s.mode==='Emergency';
+  // Между CALL и ARRIVED показываем только путь, а не подтверждённый этаж.
+  const car=$('car');
+  if(tab==='free'&&alert&&frame.accepted&&prior===frame.position&&car.getAnimations().length){
+    frame.position=1-new DOMMatrix(getComputedStyle(car).transform).m42/parseFloat(getComputedStyle(car).height);
+  }
+  const position=frame.position;
+  const distance=prior===null?0:Math.abs(prior-position);
+  const seconds=distance?Math.min(1.8,.38+.18*distance)/(interval?Number($('speed').value):1):0;
+  if(position!==prior){
+    $('car').style.setProperty('--duration',alert?'0s':seconds+'s');
+    $('car').style.transform=`translateY(${-(position-1)*100}%)`;
+    prior=position;
+  }
+  $('car').classList.toggle('open',s.doors==='Open');
+  $('building').classList.toggle('emergency',alert);
+  $('indicator').textContent=alert?'STOP':moving?(s.target>s.floor?'▲ ':'▼ ')+s.target:`● ${s.floor}`;
+  for(const id of ['levels','windows'])buttons(id).forEach((el,i)=>{
+    el.classList.toggle('here',12-i===s.floor);
+    el.classList.toggle('goal',12-i===s.target);
+  });
+  $('display').textContent=$('indicator').textContent;
+  $('building').classList.toggle('lesson',tab==='guide');
+  const {index,review,frames}=active();
+  const inside=index>=3&&index<8;
+  $('person').classList.toggle('inside',inside);
+  $('person').style.transform=`translate(-50%,${(12-(inside?position:index<3?5:8))*100}%)`;
+  $('person').style.opacity=inside&&s.doors==='Closed'?'0':'1';
+  const next=tab==='guide'&&!review&&frames[index+1]?command(frames[index+1].event):null;
+  for(const b of document.querySelectorAll('[data-command]')){
+    const expected=b.dataset.command===next;
+    b.disabled=tab!=='free'&&!expected;
+    b.classList.toggle('guide',expected);
+    if(b.parentElement.id==='pad')b.classList.toggle('goal',Number(b.textContent)===s.target);
+  }
+}
+function showHistory(){
+  const {frames,index}=active();
+  const log=$('history');
+  log.replaceChildren();
+  if(!index){
+    const p=document.createElement('p');
+    p.textContent=tab==='free'?'Здесь появится история команд. Нажми на запись, чтобы вернуться к ней.':'После первого шага здесь появится результат проверки команды.';
+    log.append(p);
+  }
+  for(let i=Math.max(1,index-99);i<=index;i++){
+    const f=frames[i];
+    const b=document.createElement('button');
+    if(!f.accepted)b.className='bad';
+    b.title=f.reason;
+    const number=document.createElement('span'),label=document.createElement('code'),detail=document.createElement('span');
+    number.textContent=i;
+    label.textContent=(f.accepted?'✓ ':'× ')+command(f.event);
+    detail.textContent=f.accepted?outcome(f.state):f.reason;
+    b.append(number,label,detail);
+    b.disabled=tab==='guide';
+    b.onclick=()=>{$('details').close();seek(i);};
+    log.append(b);
+  }
+  log.scrollTop=log.scrollHeight;
+}
+function brief(number,title,hint){
+  $('stepNo').textContent=number;
+  $('task').textContent=title;
+  $('hint').textContent=hint;
+}
+function guideStep(){
+  const {index,review}=active();
+  const n=review?index-1:index;
+  const [title,hint,feedback]=tasks[n];
+  const done=index===tasks.length;
+  const results=['Лифт едет к пассажиру','Лифт на 5-м этаже','Пассажир в кабине','Команда отклонена','Двери закрыты','Лифт едет на 8-й этаж','Кабина остановилась','Пассажир на 8-м этаже!'];
+  brief(`ШАГ ${n+1} ИЗ 8`,review?results[n]:title,
+    review?(done?'Принято 7 команд, отклонена 1. Почему поездок две?':feedback):hint);
+  $('continue').hidden=!review;
+  $('continue').textContent=done?'Попробовать самому →':'Далее →';
+  if(!review){
+    $('message').dataset.outcome='';
+    $('event').textContent='Маршрут: 5 → 8';
+    $('reason').textContent=['Лифт на 1-м этаже. Пассажир ждёт у шахты на 5-м.','До сигнала датчика floor остаётся равным 1.','Лифт на 5-м этаже. Пассажир ждёт снаружи.','Как думаешь, лифт поедет?','Команда не прошла. Этаж и режим остались прежними.','Теперь двери закрыты.','Цель уже 8, а floor пока равен 5.','Лифт на месте. Пассажир ещё в кабине.'][n];
+  }else{
+    $('event').textContent=index===4?'Защита сработала':'✓ Команда принята';
+    const f=active().frames[index];
+    $('reason').textContent=done?feedback:`${variant(f.event)} → ${f.accepted}`;
+  }
+}
+function showRust(){
+  const {frames,index}=active();
+  const f=frames[index],before=frames[Math.max(0,index-1)].state;
+  $('rustEvent').textContent=index?`${variant(f.event)} → ${f.accepted}`:`new_elevator(${active().start})`;
+  $('diff').replaceChildren();
+  for(const key of ['floor','doors','mode','target']){
+    const row=$('diff').insertRow();
+    for(const value of [key,before[key],f.state[key]])row.insertCell().textContent=value??'—';
+    row.classList.toggle('changed',before[key]!==f.state[key]);
+  }
+  $('checks').replaceChildren();
+  if(f.event?.target!==undefined){
+    const t=f.event.target;
+    $('checks').textContent='Условия движения · can_move';
+    for(const [ok,desc] of [
+      [t>=1&&t<=12,`Этаж ${t} входит в диапазон 1..=12`],
+      [t!==before.floor,`Цель ${t} отличается от этажа ${before.floor}`],
+      [before.doors==='Closed',`Двери закрыты (${before.doors})`],
+      [before.mode==='Idle',`Лифт в режиме ожидания (${before.mode})`]
+    ]){
+      const line=document.createElement('div');
+      line.textContent=(ok?'✓ ':'× ')+desc;
+      if(!ok)line.className='fail';
+      $('checks').append(line);
+    }
+  }
+  $('explain').textContent=f.reason||'В начале двери закрыты, лифт ждёт вызова.';
+}
+for(const [id,title] of [['rust','Что происходит в Rust'],['history','История событий'],['summary','Вывод программы']]){
+  $(id==='summary'?'outputBtn':id+'Btn').onclick=()=>{
+    pause();
+    for(const part of ['rust','history','summary'])$(part).hidden=part!==id;
+    $('detailTitle').textContent=title;
+    $('details').showModal();
+    if(id==='history')showHistory();
+    if(id==='rust')showRust();
+  };
+}
+$('dismiss').onclick=()=>$('details').close();
+function render(){
+  const {frames,index,start}=active();
+  const f=frames[index],s=f.state;
+  const last=index===frames.length-1;
+  moveCar(f);
+  for(const k of ['floor','applied','rejected','trips'])$(k).textContent=s[k];
+  $('target').textContent=s.target??'—';
+  $('doors').textContent=s.doors==='Open'?'Открыты':'Закрыты';
+  $('mode').textContent={Idle:'Ожидание',Moving:'В движении',Emergency:'Авария'}[s.mode];
+  $('modeCode').textContent=s.mode;
+  $('doorCode').textContent=s.doors;
+  for(const k of ['floor','doors','mode','target']){
+    $(k).parentElement.classList.toggle('changed',index>0&&frames[index-1].state[k]!==s[k]);
+  }
+  $('mode').classList.toggle('alert',s.mode==='Emergency');
+  $('summary').textContent=report(s);
+  $('arrived').classList.toggle('primary',s.mode==='Moving');
+  $('reset').classList.toggle('primary',s.mode==='Emergency');
+  $('message').dataset.outcome=index?(f.accepted?'yes':'no'):'';
+  $('event').textContent=index?`${f.accepted?'✓':'×'} ${variant(f.event)} → ${f.accepted}`:`new_elevator(${start})`;
+  $('reason').textContent=index?f.reason:tab==='free'?
+    'Попробуй вызвать лифт с другого этажа. Потом подтверди прибытие.':
+    (start!==s.floor?`Старт ограничен этажом ${s.floor}. `:'')+`Команд: ${frames.length-1}. Нажми «Далее» или запусти автопоказ.`;
+  $('continue').hidden=true;
+  if(tab==='guide')guideStep();
+  if(tab==='free')brief('','Управляй лифтом','Цифры слева от шахты вызывают лифт. Кнопки в кабине отправляют его на выбранный этаж.');
+  if(tab==='journal'){
+    brief(`СОБЫТИЕ ${index} ИЗ ${frames.length-1}`,'Разбери журнал','Нажми «Далее» или выбери команду. В «Что в Rust?» можно сравнить поля до и после неё.');
+    $('prev').disabled=!index;
+    $('next').textContent=last?'Повтор':'Далее';
+    $('progress').max=frames.length-1;
+    $('progress').value=index;
+    for(const [i,b] of buttons('timeline').entries()){
+      b.className=i<index?(frames[i+1].accepted?'past':'failed'):'';
+      b.setAttribute('aria-pressed',String(i+1===index));
+      if(i+1===index||(!index&&!i)){
+        const area=$('timeline');
+        area.scrollTop=b.getBoundingClientRect().top-area.getBoundingClientRect().top+area.scrollTop-area.clientHeight/2+b.offsetHeight/2;
+      }
+    }
+  }
+}
+function switchTab(id){
+  pause();
+  tab=id;
+  for(const b of buttons('tabs'))b.setAttribute('aria-pressed',String(b.id===id));
+  $('manual').hidden=id!=='free'&&id!=='guide';
+  $('player').hidden=id!=='journal';
+  if(id==='journal')$('timeline').replaceChildren(...active().frames.slice(1).map((f,i)=>{
+    const b=document.createElement('button');
+    b.textContent=command(f.event);
+    b.title=`${i+1}. ${variant(f.event)}`;
+    b.onclick=()=>seek(i+1);
+    return b;
+  }));
+  render();
+}
+for(const b of buttons('tabs'))b.onclick=()=>switchTab(b.id);
+$('continue').onclick=()=>{
+  if(active().index===tasks.length)switchTab('free');
+  else{
+    active().review=false;
+    render();
+    document.querySelector('button.guide')?.focus({preventScroll:true});
+  }
+};
+$('play').onclick=play;
+$('speed').onchange=()=>{if(interval){pause();play();}};
+$('prev').onclick=()=>seek(active().index-1);
+$('next').onclick=()=>seek((active().index+1)%active().frames.length);
+$('progress').oninput=()=>seek(Number($('progress').value));
+$('restart').onclick=()=>{
+  if(tab==='free'){
+    sessions.free=session({start:1,events:[]});
+  }
+  if(tab==='guide')active().review=false;
+  seek(0);
+};
+$('input').value=sample;
+$('edit').onclick=()=>{
+  pause();
+  $('problem').textContent='';
+  $('input').value=active().start+'\n'+active().frames.slice(1).map(f=>command(f.event)).join(' ');
+  $('editor').showModal();
+  $('input').select();
+};
+$('cancel').onclick=()=>$('editor').close();
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  try{sessions.journal=session(parseLog($('input').value));}
+  catch(err){$('problem').textContent=err.message;return;}
+  $('editor').close();
+  switchTab('journal');
+};
+document.addEventListener('keydown',e=>{
+  if(tab==='guide'||$('details').open||$('editor').open||e.target.matches('select,input,textarea')||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowLeft')seek(active().index-1);
+  if(e.key==='ArrowRight')seek(active().index+1);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+switchTab('guide');
+
+</script></html>

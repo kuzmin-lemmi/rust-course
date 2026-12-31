@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Умная дверь · Rust 6.4</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
+
+[hidden]{display:none!important}
+body{--mint:#a6e3c6;--red:#ffac9c;--border:#514941;--mono:Consolas,monospace}
+main{height:auto;min-height:100dvh;max-width:980px;grid-template-rows:auto auto 1fr auto auto;padding:14px 18px;gap:12px}
+header{align-items:center}
+h1{font-size:28px;margin:0}
+button{min-height:38px;padding:6px 12px;font-size:15px;font-weight:600;border-radius:9px;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#modes{display:flex;gap:5px}
+button[aria-pressed=true]{background:#513623;color:#ffcca7;border-color:#f7ac76}
+#guide{border:1px solid #694b35;background:#322820;padding:10px 14px;border-radius:12px}
+#guide small{display:inline;margin-right:10px}
+#task{font-size:18px;color:#ffbf90}
+#hint{color:#f4e5d8}
+#desk{display:grid;grid-template-columns:47% minmax(0,1fr);gap:16px;align-items:center}
+#room{width:100%;height:100%;max-height:390px;background:repeating-linear-gradient(22deg,transparent 0 30px,#ffc59010 30px 31px),repeating-linear-gradient(-22deg,transparent 0 30px,#ffc59010 30px 31px);border-radius:14px}
+#leaf{transform:matrix(1,.35,0,1,0,0);transition:transform .7s cubic-bezier(.3,.05,.18,1)}
+#room.Open #leaf{transform:matrix(.42,.65,0,1,0,0)}
+#bolt,#shackle{transition:transform .35s}
+#room:not(.Locked) #bolt{transform:translateX(-14px)}
+#room:not(.Locked) #shackle{transform:translateY(-7px)}
+#room.Locked .lamp{fill:#ff8a70}
+.lamp{fill:#82e7b5;transition:fill .35s}
+#panel{display:grid;gap:15px;min-width:0}
+#map{display:grid;grid-template-columns:1fr .45fr 1fr .45fr 1fr;align-items:center}
+.node{text-align:center;padding:10px 2px;border:1px solid var(--border);background:#252320;border-radius:10px;font-weight:600}
+.node code,#commands code{display:block;font:14px var(--mono);color:#c3b8ac}
+.node.active{border-color:var(--mint);color:var(--mint);background:#20342c}
+.node.active code{color:inherit}
+.edge{text-align:center;color:#897e73;font:24px/1 var(--mono)}
+.edge span{display:block}
+.edge .lit{color:var(--accent);font-weight:bold}
+#commands{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+#commands button{display:block;min-height:57px;font-size:16px}
+#commands button:disabled{opacity:.48;cursor:default}
+#commands button.next{background:#ffb67e;color:#351c0a;border-color:#ffceab;animation:focus 1.6s infinite}
+#commands .next code{color:#5a3318}
+@keyframes focus{50%{box-shadow:0 0 0 4px #ffb67e52}}
+#feedback{padding:10px 12px;background:#252320;border-left:3px solid var(--accent);border-radius:6px;min-height:99px}
+#feedback b{color:var(--accent)}
+#feedback.yes{border-color:var(--mint)}
+#feedback.yes b{color:var(--mint)}
+#feedback.no{border-color:var(--red)}
+#feedback.no b{color:var(--red)}
+#feedback p{color:#e6dbcf;font-size:15px;margin-top:3px}
+#rust{border:1px solid var(--border);padding:10px 14px;background:#24221f;border-radius:12px;min-width:0}
+#rust .row{flex-wrap:wrap;gap:6px}
+#pair,#arm{font:16px/1.4 var(--mono);overflow-wrap:anywhere}
+#pair{color:#f6ddc8}
+#arm{background:#473126;color:#ffc397;padding:7px 10px;border-radius:6px;margin-top:6px}
+#result{font:600 15px var(--mono);color:var(--mint)}
+#result.no{color:var(--red)}
+footer{flex-wrap:nowrap;padding-top:8px;gap:6px}
+footer button{min-width:0}
+#next{color:#ffc196;border-color:#86593a}
+dialog{width:min(720px,96vw);padding:16px;max-height:93dvh}
+dialog pre{max-height:68dvh;overflow:auto;font:14px/1.55 var(--mono)}
+dialog pre span{min-height:1.55em;width:max-content;min-width:100%}
+#records{max-height:64dvh;overflow:auto;padding:0;list-style:none}
+#records li{padding:7px;font:15px/1.5 var(--mono);border-bottom:1px solid var(--border);color:var(--mint)}
+#records li.no{color:var(--red)}
+@media(max-width:760px){
+ main{padding:10px;gap:9px}
+ #desk{grid-template-columns:42% 1fr;gap:8px}
+ #panel{gap:9px}
+ .node{font-size:14px}
+ #pair,#arm{font-size:14px}
+}
+@media(max-width:620px){
+ main{padding:8px;gap:6px}
+ h1{font-size:20px}
+ header{gap:3px}
+ small{font-size:10px;letter-spacing:.8px;margin:0}
+ button,#codeBtn{font-size:12px;padding:4px 6px;min-height:33px}
+ #modes{gap:3px}
+ #guide{padding:6px 8px;font-size:14px;line-height:1.25}
+ #task{font-size:15px}
+ #guide small{margin-right:4px}
+ #hint{margin-top:3px}
+ #desk{grid-template-columns:1fr;gap:5px;align-content:center}
+ #room{height:clamp(150px,26dvh,225px)}
+ #panel{gap:6px}
+ .node{font-size:13px;padding:3px}
+ .node code,#commands code{font-size:12px}
+ .edge{font-size:18px}
+ #commands{gap:5px}
+ #commands button{min-height:39px;font-size:14px;padding:3px}
+ #feedback{min-height:0;padding:5px 8px;font-size:14px;line-height:1.25}
+ #feedback p{font-size:13px}
+ #rust{padding:6px 7px}
+ #pair,#result,#arm{font-size:13px}
+ #arm{padding:4px;margin-top:4px}
+ footer{padding-top:5px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<main>
+<header><div><small>RUST / 6.4</small><h1>Умная дверь</h1></div>
+<div id="modes"><button id="learn">Обучение</button><button id="free">Свободный режим</button></div></header>
+<section id="guide" aria-live="polite"><small id="step"></small><strong id="task"></strong><p id="hint"></p></section>
+<div id="desk">
+<svg id="room" viewBox="0 0 410 380" role="img" aria-label="Дверь с электронным замком">
+<defs>
+<linearGradient id="wood" x2=".8" y2="1"><stop stop-color="#ffca93"/><stop offset="1" stop-color="#c67140"/></linearGradient>
+<linearGradient id="inside" x2="0" y2="1"><stop stop-color="#29473e"/><stop offset="1" stop-color="#81b79c"/></linearGradient>
+</defs>
+<g stroke="#352c27" stroke-width="2" stroke-linejoin="round">
+<path fill="#856952" d="M14 249l252 88 128-51v16l-128 52-252-89z"/>
+<path fill="#c9af96" d="M14 249l128-51 252 88-128 51z"/>
+<path d="M57 264l128-51m-86 66 128-51m-86 66 128-51m-86 66 128-51m-86 66 128-51M56 232l252 88M99 215l252 88" stroke="#a48971" fill="none"/>
+<path d="M112 226V18l260 91v208z" fill="#e4d0b9"/>
+<path d="M112 18l19-8 260 91-19 8z" fill="#fff0dc"/>
+<path d="M372 109l19-8v208l-19 8z" fill="#99816a"/>
+<path d="M112 214l260 91v12l-260-91z" fill="#b19a82"/>
+<g transform="translate(169 75)">
+<g transform="matrix(1 .35 0 1 0 0)">
+<rect x="-10" y="-11" width="138" height="182" rx="3" fill="#584c43"/>
+<rect width="118" height="171" fill="url(#inside)"/>
+<path d="M0 171l70-56h48v56" fill="#b2d4be"/>
+<path d="M70 0v115l48 0" fill="none" stroke="#415c50"/>
+<rect x="78" y="25" width="31" height="46" rx="2" fill="#e8e4bb"/>
+<path d="M93 25v46M78 48h31" stroke="#756e60"/>
+<path d="M-8 163H0V9h118" stroke="#93816f" fill="none" stroke-width="4"/>
+<rect id="bolt" x="104" y="94" width="20" height="7" fill="#bfc7ba"/>
+</g>
+<g id="leaf">
+<rect x="-6" y="3" width="118" height="171" fill="#74412b"/>
+<rect width="116" height="170" fill="url(#wood)"/>
+<rect x="11" y="12" width="94" height="56" rx="3" fill="#945934"/>
+<rect x="15" y="16" width="86" height="48" fill="#94b5aa"/>
+<path d="M21 55l35-35M38 58l36-36" stroke="#bfdacf" stroke-width="5"/>
+<path d="M12 118h92v39H12z" fill="#d9915d"/>
+<path d="M18 151v-27h80" stroke="#ffbc80" fill="none"/>
+<rect x="92" y="76" width="16" height="33" rx="4" fill="#473c35"/>
+<circle class="lamp" cx="100" cy="84" r="4"/>
+<rect x="74" y="94" width="30" height="6" rx="3" fill="#eee1c9"/>
+<path d="M0 22v18M0 128v18" stroke="#564337" stroke-width="6"/>
+</g></g>
+<g transform="matrix(1 .35 0 1 309 174)">
+<rect width="43" height="67" rx="6" fill="#776355"/>
+<rect x="-4" y="3" width="43" height="67" rx="6" fill="#403b37"/>
+<path id="shackle" d="M10 30V20a8 8 0 0 1 16 0v10" stroke="#f2e3ce" stroke-width="4" fill="none"/>
+<rect class="lamp" x="6" y="26" width="24" height="18" rx="3"/>
+<path d="M18 32v6" stroke-width="4"/>
+<path d="M6 55h24m-24 6h24" stroke="#85796d"/>
+</g>
+<g transform="translate(89 236)">
+<path d="M0 0Q-45-15-28-53Q1-36 0 0M0 0Q-18-56 8-73Q28-48 0 0M0 0Q4-39 32-41Q37-11 0 0" fill="#73ac91"/>
+<path d="M-22-7h44l-5 34q-17 10-34 0z" fill="#cd8059"/>
+<rect x="-25" y="-9" width="50" height="9" rx="3" fill="#f5b27f"/>
+</g></g></svg>
+<section id="panel">
+<div id="map" aria-label="Переходы между состояниями">
+<div class="node" id="Locked">Заперта<code>Locked</code></div>
+<div class="edge"><span id="UnlockCmd">⟶</span><span id="LockCmd">⟵</span></div>
+<div class="node" id="Closed">Закрыта<code>Closed</code></div>
+<div class="edge"><span id="OpenCmd">⟶</span><span id="CloseCmd">⟵</span></div>
+<div class="node" id="Open">Открыта<code>Open</code></div>
+</div>
+<div id="commands"></div>
+<div id="feedback" aria-live="polite"><b id="outcome"></b><p id="why"></p></div>
+</section></div>
+<section id="rust"><div class="row"><code id="pair"></code><code id="result"></code></div><div id="arm"></div></section>
+<footer><button id="reset">↺ Сначала</button><button id="history">История</button><button id="codeBtn">Код Rust</button><button id="next">Далее →</button></footer>
+</main>
+<dialog id="dialog"><div class="row"><h2 id="title"></h2><button id="close">Закрыть</button></div>
+<p id="warning" hidden>В журнале есть не все команды. Rust может предупредить о неиспользованных вариантах DoorEvent.</p>
+<pre id="program"></pre><ol id="records"></ol></dialog>
+<script type="module">
+// Урок 6.4, шаг 2. Порядок строк совпадает с ветками match.
+export const rules=[
+  ['Closed','OpenCmd','Open'],
+  ['Open','CloseCmd','Closed'],
+  ['Closed','LockCmd','Locked'],
+  ['Locked','UnlockCmd','Closed']
+];
+export const route=['OpenCmd','UnlockCmd','OpenCmd','LockCmd','CloseCmd','LockCmd'];
+export function transition(before,event){
+  const rule=rules.find(([from,cmd])=>from===before&&cmd===event);
+  return {before,event,after:rule?rule[2]:before,ok:!!rule,
+    arm:rule?`(Door::${before}, DoorEvent::${event}) => (Door::${rule[2]}, true),`:'_ => (state, false),'};
+}
+export function program(events){
+  const commands=events.map(cmd=>`DoorEvent::${cmd}`);
+  const inline=commands.join(', ');
+  const array=inline.length<=60?`[${inline}]`:
+    `[\n${commands.map(cmd=>`        ${cmd},`).join('\n')}\n    ]`;
+  const branches=rules.map(([from,cmd])=>'        '+transition(from,cmd).arm).join('\n');
+  return `#[derive(Debug, Clone, Copy, PartialEq)]
+enum Door {
+    Closed,
+    Open,
+    Locked,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum DoorEvent {
+    OpenCmd,
+    CloseCmd,
+    LockCmd,
+    UnlockCmd,
+}
+
+fn transition(state: Door, event: DoorEvent) -> (Door, bool) {
+    match (state, event) {
+${branches}
+        _ => (state, false),
+    }
+}
+
+fn main() {
+    let mut door = Door::Locked;
+    let events = ${array};
+    for event in events {
+        let (next, ok) = transition(door, event);
+        println!("{door:?} + {event:?} -> {next:?} ({ok})");
+        door = next;
+    }
+}
+`;
+}
+
+const $=id=>document.getElementById(id);
+const labels={OpenCmd:'Открыть',CloseCmd:'Закрыть',UnlockCmd:'Отпереть',LockCmd:'Запереть'};
+const states={Locked:'Заперта',Closed:'Закрыта',Open:'Открыта'};
+const prompts=[
+  ['Попробуй открыть дверь','Замок заперт. Нажми «Открыть» и посмотри, какую ветку match выберет Rust.'],
+  ['Сними блокировку','Нажми «Отпереть». Следи за замком справа от двери.'],
+  ['Открой дверь','Снова нажми «Открыть». Сравни результат с первой попыткой.'],
+  ['Попробуй запереть открытую дверь','Нажми «Запереть». Посмотри, изменится ли состояние.'],
+  ['Закрой дверь','Нажми «Закрыть». Замок пока останется открытым.'],
+  ['Запри дверь','Нажми «Запереть». Теперь команда подходит к состоянию Closed.']
+];
+const reasons={
+  'Locked OpenCmd':'Замок мешает открыть дверь. Для этой пары сработала ветка _. Сначала отопри дверь.',
+  'Locked CloseCmd':'Дверь уже закрыта и заперта. Команда не меняет состояние.',
+  'Locked LockCmd':'Замок уже заперт. Повторная команда отклонена.',
+  'Locked UnlockCmd':'Замок открыт, но дверь всё ещё закрыта. Теперь её можно открыть.',
+  'Closed OpenCmd':'Дверь была закрыта без блокировки. Команда OpenCmd открыла её.',
+  'Closed CloseCmd':'Дверь уже закрыта. Повторная команда отклонена.',
+  'Closed LockCmd':'Замок заперт. Чтобы открыть дверь, сначала придётся её отпереть.',
+  'Closed UnlockCmd':'Замок уже открыт. Можно нажать «Открыть».',
+  'Open OpenCmd':'Дверь уже открыта. Повторная команда отклонена.',
+  'Open CloseCmd':'Дверь закрылась. Теперь её можно запереть или снова открыть.',
+  'Open LockCmd':'Замок можно запереть только на закрытой двери. Ветка _ вернула прежнее состояние и false.',
+  'Open UnlockCmd':'Дверь открыта, замок уже открыт. Команда ничего не меняет.'
+};
+const logs={learn:[],free:[]};
+let mode='learn',review=false;
+const log=()=>logs[mode];
+function send(event){
+  const list=log();
+  if(mode==='learn'&&(review||route[list.length]!==event))return;
+  const frame=transition(list.at(-1)?.after??'Locked',event);
+  list.push(frame);
+  if(mode==='learn')review=true;
+  render();
+  if(!frame.ok&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('room').animate([{translate:'0'},{translate:'-4px'},{translate:'4px'},{translate:'0'}],{duration:240});
+  }
+  if(mode==='learn')$('next').focus({preventScroll:true});
+}
+for(const [cmd,label] of Object.entries(labels)){
+  const b=document.createElement('button');
+  b.innerHTML=`${label}<code>${cmd}</code>`;
+  b.dataset.cmd=cmd;
+  b.onclick=()=>send(cmd);
+  $('commands').append(b);
+}
+function render(){
+  const list=log(),f=list.at(-1),state=f?.after??'Locked';
+  const learning=mode==='learn',done=list.length===route.length;
+  const i=list.length-Number(review);
+  for(const id of ['learn','free'])$(id).setAttribute('aria-pressed',String(mode===id));
+  $('step').textContent=learning?`ШАГ ${i+1} ИЗ ${route.length}`:'';
+  $('task').textContent=!learning?'Управляй дверью':review?(done?'Дверь снова заперта':`Дверь ${states[state].toLowerCase()}`):prompts[i][0];
+  $('hint').textContent=!learning?'Нажимай кнопки в любом порядке. Внизу видно, как match обрабатывает пару из состояния и команды.':
+    !review?prompts[i][1]:done?'Четыре команды приняты, две отклонены. Посмотри историю или попробуй свой порядок действий.':
+    `Было: ${f.before}. Стало: ${state}. Нажми «Далее».`;
+  $('room').setAttribute('class',state);
+  $('room').setAttribute('aria-label',`Дверь ${states[state].toLowerCase()}`);
+  for(const key of Object.keys(states))$(key).classList.toggle('active',state===key);
+  for(const key of Object.keys(labels))$(key).classList.toggle('lit',!!f?.ok&&key===f.event);
+  for(const b of $('commands').children){
+    const next=learning&&!review&&route[list.length]===b.dataset.cmd;
+    b.disabled=learning&&!next;
+    b.classList.toggle('next',next);
+  }
+  $('feedback').className=f?(f.ok?'yes':'no'):'';
+  $('outcome').textContent=f?(f.ok?'Команда принята · true':'Команда отклонена · false'):'Дверь заперта';
+  $('why').textContent=f?reasons[f.before+' '+f.event]:'Locked означает, что дверь заперта. В состоянии Closed она закрыта, но замок открыт.';
+  $('pair').textContent=f?`(${f.before}, ${f.event})`:'Начальное состояние';
+  $('result').textContent=f?`→ (${state}, ${f.ok})`:'Door::Locked';
+  $('result').className=f&&!f.ok?'no':'';
+  $('arm').textContent=f?f.arm:'let mut door = Door::Locked;';
+  $('history').disabled=!list.length;
+  $('next').hidden=!learning||!review;
+  $('next').textContent=done?'Самому →':'Далее →';
+}
+for(const id of ['free','learn'])$(id).onclick=()=>{mode=id;render();};
+$('reset').onclick=()=>{
+  logs[mode]=[];
+  if(mode==='learn')review=false;
+  render();
+};
+$('next').onclick=()=>{
+  if(log().length===route.length)mode='free';
+  else review=false;
+  render();
+  $('commands').querySelector('button:enabled').focus({preventScroll:true});
+};
+function inspect(code){
+  const list=log();
+  $('title').textContent=code?'main.rs':'История команд';
+  $('records').hidden=code;
+  $('program').hidden=!code;
+  $('warning').hidden=!code||!list.length||new Set(list.map(f=>f.event)).size===4;
+  if(code){
+    const active=list.at(-1)?.arm??'let mut door = Door::Locked;';
+    const events=list.length?list.map(f=>f.event):route;
+    if(!list.length)$('title').textContent='main.rs · пример из обучения';
+    $('program').replaceChildren(...program(events).split('\n').map(line=>{
+      const span=document.createElement('span');
+      span.textContent=line;
+      if(line.trim()===active)span.className='on';
+      return span;
+    }));
+  }else{
+    $('records').replaceChildren(...list.map((f,i)=>{
+      const item=document.createElement('li');
+      item.textContent=`${i+1}. ${f.before} + ${f.event} → ${f.after} (${f.ok})`;
+      if(!f.ok)item.className='no';
+      return item;
+    }));
+  }
+  $('dialog').showModal();
+  if(code)$('program').querySelector('.on').scrollIntoView({block:'center'});
+  else $('records').scrollTop=$('records').scrollHeight;
+}
+$('history').onclick=()=>inspect(false);
+$('codeBtn').onclick=()=>inspect(true);
+$('close').onclick=()=>$('dialog').close();
+render();
+</script></html>

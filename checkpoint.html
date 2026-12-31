@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust · Модуль 6</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#f6f1e9;background:#191817;font:16px/1.45 "Segoe UI",Arial,sans-serif;--accent:#ffac79}main{max-width:1390px;margin:auto;padding:27px 3.4% 24px}header,.row,footer,nav,button,.tools{display:flex;align-items:center}header,footer,.row{justify-content:space-between;gap:14px}h1{font-size:clamp(26px,3vw,40px);line-height:1.13;letter-spacing:-.043em;margin:0 0 8px}p{margin:0;color:#c9c4bd}header p{font-size:clamp(15px,1.35vw,19px)}button{cursor:pointer;justify-content:center;gap:8px;font:inherit;border:1px solid #49433f;border-radius:10px;background:#282522;color:#f2e9df;padding:10px 15px;min-height:42px}
+button:hover{background:#39332f}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #ffd69a;outline-offset:3px}
+svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#codeBtn{color:#ffc096;white-space:nowrap;font-size:15px}
+figure{margin:0;position:relative}#scene{width:100%;height:clamp(345px,59vh,670px);margin-top:12px;overflow:visible}
+#scene text{stroke:none;fill:#362d28;font-family:Arial,sans-serif;pointer-events:none}
+#scene .tag{fill:#e9dfcf;font-weight:600;letter-spacing:.5px}
+#scene .signal{animation:run 3.6s linear infinite;stroke-dasharray:1 72;stroke-linecap:round}
+@keyframes run{to{stroke-dashoffset:-219}}
+#detail{border-top:1px solid #423d37;padding:20px 0;gap:3%;display:grid;grid-template-columns:37% 1fr;align-items:center}
+#statement{font:clamp(15px,1.6vw,22px)/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f8e6d3}
+#statement span{color:#fba674}#statement b{color:#a7d6bf;font-weight:400}
+small{display:block;font:bold 12px Arial;letter-spacing:1.6px;color:var(--accent);margin-bottom:7px}
+h2{font-size:clamp(19px,1.8vw,25px);letter-spacing:-.025em;margin:0 0 3px}
+#copy p{font-size:clamp(15px,1.32vw,18px)}
+#choices,.tools,nav{display:flex;gap:8px}#choices{flex-wrap:wrap}#choices button{margin-top:9px;font-size:15px;padding:7px 12px}#choices button[aria-pressed=true]{border-color:#f6ae7f}
+#feedback{color:#ffe0b9!important;margin-top:5px}
+footer{padding-top:15px;border-top:1px solid #383531}
+#forward{background:#ffb481;color:#321e13;font-weight:600;border-color:#ffc39a}
+#forward:hover{background:#ffc398}
+#steps{display:flex;gap:6px;max-width:410px;flex:1}
+#steps button{padding:0;min-height:38px;flex:1;background:none;border:none;color:#b9b2a9;font-size:13px;flex-direction:column;gap:6px}
+#steps button:before{content:'';height:4px;width:100%;background:#49443f;border-radius:10px}
+#steps button.past:before{background:#a06642}#steps button.now:before{background:#ffaf7a}#steps button.now{color:#ffc093}
+dialog{background:#24221f;border:1px solid #60584d;color:white;border-radius:18px;width:min(520px,96vw);padding:24px}dialog::backdrop{background:#100d0aa8}pre{overflow:auto;font:clamp(13px,3.8vw,19px)/2 monospace}pre span{display:block;padding:0 4px}pre .on{background:#59402d;color:#ffc395}dialog p{font-size:15px}
+@media(max-width:760px){main{padding:17px 4%}header{align-items:flex-start}#codeBtn{padding:8px}#codeBtn span,.optional{display:none}#detail{grid-template-columns:1fr;gap:12px;padding:14px 0}#scene{height:auto;aspect-ratio:1.26}footer{flex-wrap:wrap;padding-top:5px;gap:7px}#steps{order:-1;flex:0 0 100%;max-width:none}button{padding:8px 11px}#statement{font-size:16px}nav,.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{padding:18px 2.4% 18px}
+#scene{height:clamp(320px,58vh,640px);margin-top:4px}
+#detail{padding:14px 0}
+html,body{overflow-x:hidden}
+main,header,header>div,section#detail>div,footer{min-width:0}
+h1,h2,p{overflow-wrap:break-word}
+@media(max-width:760px){
+  main{padding:14px 12px 16px}
+  header{gap:10px;align-items:center}
+  h1{font-size:clamp(20px,5.8vw,26px);margin:0}
+  #codeBtn{flex-shrink:0;padding:8px 10px;min-height:38px}
+  #scene{height:auto;max-height:60vh;aspect-ratio:auto;overflow:hidden;margin-top:8px}
+  #detail{padding:12px 0;gap:10px}
+  footer{gap:8px;padding-top:8px}
+  #steps{gap:4px}
+  #steps button{min-height:32px;font-size:12px}
+  button{padding:8px 10px;min-height:38px;font-size:14px}
+  .tools,nav{gap:6px}
+}
+main{height:100dvh;min-height:590px;display:grid;grid-template-rows:auto minmax(190px,1fr) auto auto}
+figure{display:flex;align-items:center;min-height:0}
+#scene{height:100%;min-width:0;max-height:none;margin:0;overflow:hidden}
+#source{flex:none;width:42%;max-height:100%;margin:0;background:#242321;border-radius:12px;padding:10px 4px;font:15px/1.8 Consolas,monospace;counter-reset:line}
+#source span{width:max-content;min-width:100%}
+#source span:before{counter-increment:line;content:counter(line);display:inline-block;width:2em;color:#b9b2a9;text-align:center}
+#codeBtn[aria-pressed=true],#choices button[aria-pressed=true]{background:#59402d;color:#ffc395}
+#detail{align-items:start;grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+#statement{background:#282522;padding:8px;border-left:3px solid var(--accent);border-radius:4px}
+#choices:empty,#feedback:empty{display:none}
+#choices button{min-height:36px;margin:0;padding:5px 10px}
+#question{margin:8px 0 5px;color:#fff1df;font-weight:600}
+#feedback[data-ok=true]{color:#a7e5c9!important}
+#replay{font-size:14px;padding:6px 10px}
+footer{gap:8px}
+@media(max-width:900px){
+  .optional{display:none}
+  button{padding:7px 9px}
+}
+@media(max-width:760px){
+  #detail{grid-template-columns:1fr;gap:6px;padding:8px 0}
+  #statement{font-size:14px;padding:4px 7px}
+  small{margin:0 0 4px}
+  #source{width:100%;font-size:14px}
+  #source:not([hidden])+#scene{display:none}
+  #copy p{line-height:1.32}
+  #play{font-size:13px}
+  .tools,nav{gap:4px}
+  #replay,button{padding:5px 7px}
+  #replay{font-size:0;gap:0}
+  #replay:before{content:'↻';font-size:19px}
+  #restart{display:none}
+}
+#zoom{margin-left:auto;min-height:38px;padding:5px 9px;font-size:14px}
+figure.zoomed{overflow:auto;display:block;overscroll-behavior:contain}
+figure.zoomed #scene{width:max(180%,780px);height:auto;aspect-ratio:auto;max-height:none;margin:0}
+#source{scrollbar-width:thin}
+@media(max-width:760px){#zoom{font-size:0;gap:0}#zoom:before{content:'＋';font-size:18px}#zoom[aria-pressed=true]:before{content:'−'}}
+
+[hidden]{display:none!important}
+body{--mint:#a6e3c6;--red:#ffac9c;--mono:Consolas,monospace}
+main{height:auto;min-height:100dvh;max-width:980px;grid-template-rows:auto auto 1fr auto auto;padding:15px 18px;gap:12px}
+h1{font-size:27px;margin:0}
+button{min-height:39px;padding:6px 12px;font-size:15px;font-weight:600;touch-action:manipulation}
+button[aria-pressed=true]{background:#513623;color:#ffcca7;border-color:#f7ac76}
+#modes,#commands{display:flex;gap:6px}
+#guide{border:1px solid #694b35;background:#322820;padding:10px 14px;border-radius:12px}
+#guide small{display:inline;margin-right:8px}
+#task{font-size:18px;color:#ffbf90}
+#hint{color:#f4e5d8}
+#desk{display:grid;grid-template-columns:49% minmax(0,1fr);gap:14px;align-items:center}
+#art{width:100%;height:100%;max-height:390px;background:repeating-linear-gradient(28deg,transparent 0 31px,#ffc59010 31px 32px),repeating-linear-gradient(-28deg,transparent 0 31px,#ffc59010 31px 32px)}
+#art text{stroke:none;font-family:var(--mono)}
+#panel{display:grid;gap:12px;min-width:0}
+#commands{display:grid;grid-template-columns:1fr 1fr}
+#commands button{font-size:15px;padding:6px}
+#commands button:disabled{opacity:.54;cursor:default}
+#commands button.next,#next{background:#ffb67e;color:#351c0a;border-color:#ffceab}
+.next{animation:focus 1.6s infinite}
+@keyframes focus{50%{box-shadow:0 0 0 4px #ffb67e52}}
+#fields{display:grid;gap:4px}
+#fields:empty{display:none}
+label{display:flex;gap:7px;align-items:center;font:15px var(--mono)}
+label span{min-width:80px}
+input{flex:1;min-width:0;accent-color:#ffb67e;height:28px;margin:0}
+output{min-width:48px;text-align:right;color:#ffbe91}
+label:has(input:disabled){opacity:.55}
+#feedback{border-left:3px solid var(--mint);padding:10px 12px;background:#252320;border-radius:6px}
+#feedback strong,#result{color:var(--mint)}
+#feedback p{color:#e6dbcf;font-size:15px;margin-top:4px}
+#rust{padding:10px 12px;background:#24221f;border-radius:12px;min-width:0}
+#rust .row{flex-wrap:wrap;gap:4px}
+#pair,#arm,#result{font:15px/1.4 var(--mono);overflow-wrap:anywhere}
+#arm{background:#473126;color:#ffc397;padding:7px 10px;border-radius:6px;margin-top:6px;white-space:pre-wrap}
+.error #feedback{border-color:var(--red)}
+.error #feedback strong,.error #result{color:var(--red)}
+footer{flex-wrap:nowrap;gap:4px;padding-top:8px}
+dialog{width:min(720px,96vw);max-height:94dvh;padding:16px}
+dialog pre{max-height:68dvh;overflow:auto;font:14px/1.55 var(--mono)}
+dialog pre span{min-height:1.55em;width:max-content;min-width:100%}
+@media(max-width:760px){
+ main{padding:10px;gap:8px}
+ #desk{grid-template-columns:44% 1fr;gap:8px}
+ #panel{gap:8px}
+ h1{font-size:22px}
+ #commands button{font-size:14px}
+}
+@media(max-width:620px){
+ main{padding:8px;gap:6px}
+ header{gap:4px}
+ h1{font-size:18px}
+ small{font-size:10px;letter-spacing:.8px;margin:0}
+ button,#codeBtn,#commands button{font-size:13px;padding:4px 6px;min-height:34px}
+ #modes{gap:3px}
+ #modes button{font-size:12px}
+ #guide{padding:6px 8px;font-size:14px;line-height:1.25}
+ #task{font-size:15px}
+ #hint{margin-top:3px}
+ #desk{grid-template-columns:1fr;gap:5px;align-content:center}
+ #art{height:clamp(160px,28dvh,235px)}
+ #panel{gap:6px}
+ #commands{gap:5px}
+ #feedback{padding:6px 8px;font-size:14px;line-height:1.3}
+ #feedback p,label{font-size:13px}
+ #fields{gap:1px}
+ label span{min-width:65px}
+ input{height:24px}
+ #rust{padding:6px 7px}
+ #pair,#result,#arm{font-size:13px}
+ #arm{padding:4px;margin-top:4px}
+ footer{padding-top:5px}
+}
+@media(max-width:400px){
+ body.packet.free #art{height:160px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<main>
+<header><div><small id="lesson"></small><h1></h1></div><div id="modes"><button id="learn">Обучение</button><button id="free">Свободный режим</button></div></header>
+<section id="guide" aria-live="polite"><small id="step"></small><strong id="task"></strong><p id="hint"></p></section>
+<div id="desk">
+<svg id="art" viewBox="0 0 480 385" role="img"></svg>
+<section id="panel">
+<div id="commands"></div><div id="fields"></div>
+<div id="feedback" aria-live="polite"><strong id="status"></strong><p id="why"></p></div>
+</section></div>
+<section id="rust"><div class="row"><code id="pair"></code><code id="result"></code></div><div id="arm"></div></section>
+<footer><button id="reset">↺ Сначала</button><button id="codeBtn">Код Rust</button><button id="next">Далее →</button></footer>
+</main>
+<dialog id="dialog"><div class="row"><h2>main.rs</h2><button id="close">Закрыть</button></div><p id="warning">Здесь создаётся один вариант перечисления. Для остальных rustc может вывести предупреждение dead_code.</p><pre id="program"></pre></dialog>
+<script type="module">
+const demo={"id":"checkpoint","lesson":"6.3","title":"Пропускной пункт"};
+const A = .90, B = .49, pos = (x, y, z = 0) => [(x - y) * A, (x + y) * B - z];
+const g = (x, y, s, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const poly = (v, c, w = 1.2) => `<polygon points="${v.join(' ')}" fill="${c}" stroke-width="${w}"/>`;
+const path = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" ${extra}/>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txt = (x, y, str, size = 18, t = '', style = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="bold" transform="${t || 'translate(0 0)'}" ${style}>${esc(str)}</text>`;
+const fitSize = (text, maxW, baseSize, factor = .58) => Math.min(baseSize, maxW / Math.max(Array.from(String(text)).length * factor, 1));
+const faceTop = 'matrix(.9 -.49 .9 .49 0 0)', front = 'matrix(.9 .49 0 1 0 0)', side = 'matrix(.9 -.49 0 1 0 0)';
+const cream = ['#f0e2d4', '#d4c0af', '#e3d3c7'], ivory = ['#fff5e8', '#e5d6c6', '#f3e5d5'], copper = ['#f9b083', '#c87950', '#e68c5c'], metal = ['#aaa39a', '#756f6b', '#8b837b'], mint = ['#a7c7b5', '#638578', '#7a9e8e'], ink = ['#534f4b', '#353330', '#403c38'];
+function box(x, y, z, w, d, h, col, lw = 1.2) {
+  const a = pos(x, y, z + h), b = pos(x + w, y, z + h), c = pos(x + w, y + d, z + h), e = pos(x, y + d, z + h), down = p => [p[0], p[1] + h];
+  return poly([e, c, down(c), down(e)], col[1], lw) + poly([c, b, down(b), down(c)], col[2], lw) + poly([a, b, c, e], col[0], lw);
+}
+function base(n, m, label) {
+  let p = box(-n, -m, -32, 2 * n, 2 * m, 27, metal) + box(-n - 2, -m - 2, -25, 2 * n + 4, 2 * m + 4, 25, cream);
+  p += g(...pos(n === 106 ? 13 : 0, m + 2, -19), txt(0, 0, label, fitSize(label, 2 * n - 24, 18, .55), front));
+  for (let x of [-n + 11, n - 11]) for (let y of [-m + 11, m - 11]) {
+    let [u, v] = pos(x, y); p += `<ellipse cx="${u}" cy="${v}" rx="4" ry="2.3" fill="#b9ac9f" stroke="#958779"/>` + path(`M${u - 2} ${v + 1}l4 -2`, '#73675d', .9);
+  }
+  return p;
+}
+// Блок переменной: name, status = owner | moved | none | freed
+function wire(d) {
+  return '<g class="wire">' + path(d, '#251d18', 12) + path(d, '#a05a38', 9) + path(d, '#ea9863', 6) + path(d, '#ffd7a0', 1.8) + path(d, '#fff6d8', 5, 'class="signal"') + '</g>';
+}
+
+function screenXml(inner) {
+  return '<rect x="-130" y="-130" width="262" height="124" rx="8" fill="#938679"/><rect x="-135" y="-135" width="262" height="124" rx="8" fill="#eadaca"/><rect x="-126" y="-126" width="244" height="106" rx="4" fill="#263832"/>' + inner;
+}
+const mono = (x, y, s, size, fill, anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="bold" style="fill:${fill};font-family:Consolas,monospace">${esc(s)}</text>`;
+
+const $=id=>document.getElementById(id);
+const label=(x,y,text,size=22,color='#ffe7ce')=>txt(x,y,text,size,'',`fill="${color}"`);
+const red=['#ffac95','#ad574b','#dc7766'];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function gate(s,result){
+  const color=result>0?mint:red;
+  let art=base(124,112,'')+box(-112,-50,0,224,100,3,metal);
+  for(const y of [-80,53]){
+    art+=box(-52,y,0,99,27,66,cream)+box(-54,y-2,66,103,31,9,ink)
+      +box(-42,y-1,75,28,27,4,color);
+    for(let x=-42;x<35;x+=15)art+=box(x,y+27,10,7,1,42,metal);
+  }
+  art+=g(...pos(35,53,55),`<g id="bar" transform="rotate(${result>0?-62:0})">
+    <rect x="0" y="-7" width="90" height="14" rx="5" fill="#fff0d7" transform="skewY(-28)"/>
+    <path d="M15 -8l10 -5 M40 -21l10 -5 M65 -35l10 -6" stroke="#b8533d" stroke-width="12"/>
+    </g><circle r="11" fill="#55493e"/><circle r="6" fill="${color[0]}"/>`);
+  const valid=s.token==='Valid';
+  const card=`<rect x="-80" y="-46" width="160" height="102" rx="10" fill="#956747"/>
+    <rect x="-80" y="-51" width="160" height="102" rx="10" fill="#f2ddbd"/>
+    <rect x="-68" y="-39" width="136" height="29" rx="5" fill="${valid?'#a0d5b9':'#f69f88'}"/>
+    ${label(0,-18,s.token,21,'#342b23')}
+    <circle cx="-47" cy="8" r="10" fill="#705541"/><path d="M-65 36q18-35 36 0" fill="#705541"/>
+    ${label(24,13,valid?'#'+s.user_id:'—',20,'#392f26')}${label(24,36,valid?'ур. '+s.level:'—',18,'#392f26')}`;
+  return g(236,218,art)+g(104,81,`<g id="card">${card}</g>`)+
+    `<rect x="289" y="41" width="161" height="55" rx="10" fill="#272c29" stroke="${color[0]}"/>`+
+    label(369,77,'код: '+result,24,color[0]);
+}
+const device={
+  initial:{token:'Expired',user_id:42,level:3},
+  title:'Настрой пропуск',hint:'Выбери тип пропуска. У Valid можно менять номер и уровень. Сравни уровни 1 и 2.',
+  finish:'У Expired и Revoked нет полей user_id и level. В свободном режиме можно проверить границу доступа.',
+  fields:[['user_id',1,999],['level',0,5]],
+  actions:{
+    valid:{name:'Действует',apply:s=>s.token='Valid',on:s=>s.token==='Valid'},
+    levelToggle:{name:s=>s.level<2?'Уровень 2':'Уровень 1',apply:s=>{s.token='Valid';s.level=s.level<2?2:1;}},
+    expired:{name:'Истёк срок',apply:s=>s.token='Expired',on:s=>s.token==='Expired'},
+    revoked:{name:'Отозван',apply:s=>s.token='Revoked',on:s=>s.token==='Revoked'}
+  },
+  steps:[
+    ['valid','Поднеси действующий пропуск','Срок старого пропуска истёк. Нажми «Действует», чтобы передать Valid с номером 42.'],
+    ['levelToggle','Понизь уровень','Нажми «Уровень 1». Пропуск по-прежнему действует. Посмотри, где остановится функция.'],
+    ['levelToggle','Проверь границу доступа','Нажми «Уровень 2». Сравни результат проверки level < 2 с предыдущим.'],
+    ['revoked','Отзови пропуск','Нажми «Отозван». Проследи, как let ... else завершит функцию до проверки уровня.']
+  ],
+  build(s){
+    const valid=s.token==='Valid',result=!valid?-1:s.level<2?0:s.user_id;
+    const token=valid?`AuthToken::Valid {
+        user_id: ${s.user_id},
+        level: ${s.level},
+    }`:`AuthToken::${s.token}`;
+    const code=`enum AuthToken {
+    Valid { user_id: u32, level: u8 },
+    Expired,
+    Revoked,
+}
+
+fn greeting_code(token: AuthToken) -> i32 {
+    let AuthToken::Valid { user_id, level } = token else {
+        return -1;
+    };
+    if level < 2 {
+        return 0;
+    }
+    user_id as i32
+}
+
+fn main() {
+    let token = ${token};
+    println!("{}", greeting_code(token));
+}`;
+    const at=!valid?'let AuthToken::Valid { user_id, level } = token else {':result?'user_id as i32':'if level < 2 {';
+    return {code,at,count:result>0?1:3,art:gate(s,result),error:result<=0,ignored:valid?[]:['user_id','level'],
+      pair:valid?`Valid { user_id: ${s.user_id}, level: ${s.level} }`:s.token,result:String(result),
+      arm:!valid?'let AuthToken::Valid { user_id, level } = token else { return -1; };':result?at:'if level < 2 { return 0; }',
+      status:!valid?'Ранний выход · −1':result?'Проход открыт · код '+result:'Недостаточный уровень · 0',
+      why:!valid?`${s.token} не подходит под шаблон Valid. Срабатывает else, и функция сразу возвращает −1.`:
+        result?`Из Valid получили user_id и level. Уровень ${s.level} подходит. Функция возвращает номер ${s.user_id} как i32.`:
+        `Шаблон Valid подошёл, но ${s.level} меньше 2. Проверка уровня вернула 0.`};
+  },
+  animate(s,previous){
+    const open=s.token==='Valid'&&s.level>=2;
+    if(open!==(Number(previous.result)>0)){
+      $('bar').animate([{transform:`rotate(${open?0:-62}deg)`},{transform:`rotate(${open?-62:0}deg)`}],{duration:480,easing:'ease-in-out'});
+    }
+    $('card').animate([{transform:'translate(-18px,-10px)',opacity:.5},{transform:'translate(0,0)',opacity:1}],{duration:360});
+  }
+};
+
+document.title=document.querySelector('h1').textContent=demo.title;
+$('lesson').textContent=`RUST / ${demo.lesson}`;
+const sessions={learn:{...device.initial},free:{...device.initial}};
+let mode='learn',index=0,review=false,model;
+const data=()=>sessions[mode];
+for(const [id,action] of Object.entries(device.actions)){
+  const b=document.createElement('button');
+  b.id=id;
+  b.onclick=()=>{
+    if(mode==='learn')sessions.learn.before=model.result;
+    action.apply(data());
+    if(mode==='learn')review=true;
+    render(true);
+    if(review&&mode==='learn')$('next').focus({preventScroll:true});
+  };
+  $('commands').append(b);
+}
+for(const [key,min,max,step=1] of device.fields??[]){
+  const field=document.createElement('label');
+  field.innerHTML=`<span>${key}</span><input type="range" id="${key}" min="${min}" max="${max}" step="${step}"><output></output>`;
+  $('fields').append(field);
+  $(key).oninput=()=>{data()[key]=Number($(key).value);render(false);};
+}
+function render(animate=false){
+  const s=data(),guided=mode==='learn',last=index===device.steps.length-1;
+  const previous=model;
+  document.body.className=demo.id+' '+mode;
+  const [cmd,task,hint]=device.steps[index];
+  model=device.build(s);
+  for(const id of ['free','learn'])$(id).setAttribute('aria-pressed',String(mode===id));
+  $('step').textContent=guided?`ШАГ ${index+1} ИЗ ${device.steps.length}`:'';
+  $('task').textContent=!guided?device.title:review?'Результат действия':task;
+  const change=sessions.learn.before===model.result?`Результат не изменился: ${model.result}`:
+    `Было: ${sessions.learn.before} → Стало: ${model.result}`;
+  $('hint').textContent=!guided?device.hint:review?(last?device.finish:change.replace(/\.$/,'')+'. Нажми «Далее».'):hint;
+  for(const [id,action] of Object.entries(device.actions)){
+    const b=$(id),next=guided&&!review&&cmd===id;
+    b.textContent=typeof action.name==='function'?action.name(s):action.name;
+    b.disabled=guided&&!next;
+    b.classList.toggle('next',next);
+    if(action.on)b.setAttribute('aria-pressed',String(action.on(s)));
+  }
+  for(const [key] of device.fields??[]){
+    $(key).value=s[key];
+    $(key).disabled=guided||model.ignored?.includes(key);
+    $(key).nextElementSibling.value=s[key];
+  }
+  $('fields').hidden=guided;
+  $('next').hidden=!guided||!review;
+  $('next').textContent=last?'Самому →':'Далее →';
+  for(const id of ['status','why','pair','result','arm'])$(id).textContent=model[id];
+  document.body.classList.toggle('error',!!model.error);
+  $('art').setAttribute('aria-label',model.status+'. '+model.pair);
+  $('art').innerHTML=`<g stroke="#362f29" stroke-linejoin="round" stroke-linecap="round">${model.art}</g>`;
+  if(animate&&!reduced.matches)device.animate?.(s,previous);
+}
+for(const id of ['learn','free'])$(id).onclick=()=>{mode=id;render();};
+$('next').onclick=()=>{
+  if(index===device.steps.length-1)mode='free';
+  else{index++;review=false;}
+  render();
+  $('commands').querySelector(':enabled').focus({preventScroll:true});
+};
+$('reset').onclick=()=>{
+  sessions[mode]={...device.initial};
+  if(mode==='learn'){index=0;review=false;}
+  render();
+};
+$('codeBtn').onclick=()=>{
+  $('warning').hidden=demo.id==='traffic';
+  const lines=model.code.split('\n'),at=model.line??lines.findIndex(line=>line.trim()===model.at);
+  if(at<0)throw Error(model.at);
+  $('program').replaceChildren(...lines.map((line,i)=>{
+    const span=document.createElement('span');
+    span.textContent=line;
+    if(i>=at&&i<at+(model.count??1))span.className='on';
+    return span;
+  }));
+  $('dialog').showModal();
+  $('program').querySelector('.on').scrollIntoView({block:'center'});
+};
+$('close').onclick=()=>$('dialog').close();
+render();
+</script></html>
